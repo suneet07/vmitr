@@ -31,15 +31,15 @@ export default async function Admin({ searchParams }) {
   const step = !chapters.length
     ? { big: 'Add a chapter', text: 'Members join a chapter, so start there.', href: '/dashboard/admin/chapters/new', label: 'Create the first chapter' }
     : requests.length
-      ? { big: plural(requests.length, 'request'), text: 'Members are waiting for an answer about their details.', href: '#requests', label: 'Answer them' }
+      ? { big: `${plural(requests.length, 'request')} to answer`, text: 'Members are waiting for an answer about their details.', href: '#requests', label: 'Answer them' }
       : people.waiting
-        ? { big: `${number(people.waiting)} not signed in`, text: 'These members have not opened their account yet.', href: '/dashboard/admin/members?show=waiting', label: 'Send their links' }
+        ? { big: `${plural(people.waiting, 'member has', 'members have')} not signed in`, text: 'These members have not opened their account yet.', href: '/dashboard/admin/members?show=waiting', label: 'Send their links' }
         : { big: plural(people.active, 'member'), text: 'Nothing is waiting for you.', href: '/dashboard/admin/members/new', label: 'Add a member' };
   return (
     <>
       <PageHead title="All of Vmitr"><PeriodPick base="/dashboard/admin" period={period} /></PageHead>
       <News done={done} />
-      <Overview who={{}} period={period} titles={{ referrals: 'Referrals in every chapter', visitors: 'Visitors who came' }} next={<><span>Next step</span><p className="big">{step.big}</p><p>{step.text}</p><Link className="btn" href={step.href}>{step.label}</Link></>} />
+      <Overview who={{}} period={period} titles={{ referrals: 'Referrals given', visitors: 'Visitors who came' }} step={step} />
       <Card title="Chapters" action={<Link href="/dashboard/admin/chapters">Manage chapters</Link>}>
         {chapters.length ? <div className="table"><table><thead><tr><th>Chapter</th><th className="num">Members</th><th className="num">Referrals</th><th className="num">One-to-ones</th><th className="num">Visitors</th><th className="num">Attendance</th></tr></thead>
           <tbody>{chapters.map(row => <tr key={row.slug}><td><Link href={`/dashboard/chapter/${row.slug}`}>{row.name}</Link></td><td className="num">{number(row.members)}</td><td className="num">{number(row.referrals)}</td><td className="num">{number(row.meets)}</td><td className="num">{number(row.visitors)}</td><td className="num">{row.attendance === null ? '–' : `${row.attendance}%`}</td></tr>)}</tbody></table></div> : <Empty>No chapters yet.</Empty>}

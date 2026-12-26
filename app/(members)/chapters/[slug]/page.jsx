@@ -24,7 +24,7 @@ export default async function PublicChapter({ params }) {
   ]);
   return (
     <>
-      <header className="bar public"><a className="brand" href="/"><img src="/img/logo.png" alt="Vmitr" width="85" height="46" /></a><span /><div className="you"><a className="btn plain small" href={`/apply/${slug}`}>Apply to join</a></div></header>
+      <header className="bar public"><a className="brand" href="/"><img src="/img/logo.png" alt="Vmitr" width="85" height="46" /></a><a className="btn plain small" href={`/apply/${slug}`}>Apply to join</a></header>
       <main>
         <div className="grid">
           <section className="card next w7"><span>{[`Vmitr chapter`, chapter.area].filter(Boolean).join(', ')}</span><h1>{chapter.name}</h1><p>{weekdays[chapter.meeting_day]}s at {time(chapter.meeting_time)}, {chapter.venue}</p><div className="buttons"><a className="btn" href={`/visit/${slug}`}>Visit a meeting</a>{chapter.map_link && <a className="btn" href={chapter.map_link} target="_blank" rel="noopener">See the map</a>}</div></section>

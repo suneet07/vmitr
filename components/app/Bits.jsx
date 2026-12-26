@@ -41,5 +41,5 @@ export const News = ({ done }) => (news[done] ? <p className="right news" role="
 export const Change = ({ now, before, label }) => {
   if (before === null || before === undefined) return null;
   const gap = now - before;
-  return <p className="change"><b>{gap > 0 ? '▲' : gap < 0 ? '▼' : ''} {before ? `${Math.abs(Math.round((gap / before) * 100))}%` : gap ? 'New' : 'Same'}</b> <span>compared with {label}</span></p>;
+  return <p className="change"><b>{gap > 0 ? '▲' : gap < 0 ? '▼' : ''} {before ? `${Math.abs(Math.round((gap / before) * 100))}%` : gap ? 'New' : 'Same'}</b> <span>vs {label}</span></p>;
 };

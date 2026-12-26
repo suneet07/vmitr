@@ -18,10 +18,10 @@ async function nextStep(me) {
     sql`select held_on, start_time, venue from meetings where chapter_id = ${me.chapter_id} and status = 'planned' and held_on >= india_today() order by held_on limit 1`,
   ]);
   const when = meeting && `Next meeting: ${longDay(meeting.held_on)}, ${time(meeting.start_time)}, ${meeting.venue}`;
-  if (waiting.count) return { big: `${waiting.count} waiting`, text: waiting.old ? `${plural(waiting.old, 'referral has', 'referrals have')} had no reply for a week.` : 'Call the people your chapter has introduced to you.', when, href: '/dashboard/referrals', label: 'See referrals' };
+  if (waiting.count) return { big: `${plural(waiting.count, 'referral')} waiting for you`, text: waiting.old ? `${waiting.old === waiting.count ? (waiting.count === 1 ? 'It has' : 'They have') : plural(waiting.old, 'has', 'have')} had no reply for a week.` : 'Call the people your chapter has introduced to you.', when, href: '/dashboard/referrals', label: 'See referrals' };
   if (!recent.count) return { big: 'Meet someone', text: 'You have had no one-to-one in the last 30 days.', when, href: '/dashboard/members', label: 'Choose a member' };
   return meeting
-    ? { big: longDay(meeting.held_on), text: `${time(meeting.start_time)}, ${meeting.venue}`, href: '/dashboard/visitors', label: 'Invite a visitor' }
+    ? { big: `Next meeting: ${longDay(meeting.held_on)}`, text: `${time(meeting.start_time)}, ${meeting.venue}`, href: '/dashboard/visitors', label: 'Invite a visitor' }
     : { big: 'All done', text: 'Nothing is waiting for you.', href: '/dashboard/add', label: 'Add an entry' };
 }
 
@@ -37,7 +37,7 @@ export default async function Home({ searchParams }) {
         <Link className="btn" href="/dashboard/add">Add an entry</Link>
       </PageHead>
       <News done={done} />
-      <Overview who={{ member: me.id }} period={period} next={<><span>Next step</span><p className="big">{step.big}</p><p>{step.text}</p>{step.when && <p>{step.when}</p>}<Link className="btn" href={step.href}>{step.label}</Link></>} />
+      <Overview who={{ member: me.id }} period={period} step={step} />
     </>
   );
 }
