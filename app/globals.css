@@ -76,6 +76,8 @@ h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .top.solid .links a:hover, .top.solid .login:hover { background: var(--pale); }
 .top.solid .btn { background: var(--green); color: #fff; }
 .burger { display: none; }
+.top .member { display: contents; }
+@media (min-width: 861px) { .top .phone-only, .top nav .icon { display: none; } }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; overflow: hidden; margin: var(--inset) auto 0; width: calc(100% - 2 * var(--inset)); max-width: 1760px; min-height: min(calc(100svh - 2 * var(--inset)), 960px); padding: calc(var(--header) + clamp(48px, 8vh, 88px)) clamp(20px, 3.2vw, 56px) clamp(24px, 3.2vw, 52px); border-radius: var(--radius); color: #fff; background: var(--night) url(/img/light.jpg) center / 100% 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 32px; }
@@ -565,15 +567,21 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .burger i { width: 20px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .3s; }
   .burger[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
   .burger[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
-  .top nav { position: absolute; top: calc(100% + 8px); left: 0; width: min(100%, 400px); display: flex; flex-direction: column; align-items: stretch; padding: 14px; border-radius: 28px; background: #fff; color: var(--ink); box-shadow: 0 24px 60px rgb(3 33 27 / .25); }
-  /* Slides in from beyond the left edge, and back out when closed */
-  .top nav:not(.open) { visibility: hidden; transform: translateX(calc(-100% - 60px)); }
-  .top nav { transition: transform .5s cubic-bezier(.3, .8, .3, 1), visibility .5s; }
-  .veil { position: fixed; z-index: 19; inset: 0; background: rgb(3 33 27 / .45); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+  /* The menu: a panel down the left side, behind the logo. It slides in from the left edge, and back out when closed. */
+  .top nav { position: absolute; z-index: -1; top: calc(var(--inset) * -2); left: calc(var(--inset) * -2); width: clamp(236px, 70vw, 420px); height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: stretch; gap: 0; border-top: calc(var(--header) + var(--inset) * 2 + 8px) solid #fff; padding: 10px 14px 18px; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; transition: transform .5s cubic-bezier(.3, .8, .3, 1), visibility .5s; }
+  .top nav:not(.open) { visibility: hidden; transform: translateX(-101%); }
+  .top.top:has(.open) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .top.top:has(.open) .burger { background: #fff; }
+  .veil { position: fixed; z-index: 19; inset: 0; background: rgb(3 33 27 / .55); opacity: 0; visibility: hidden; touch-action: none; transition: opacity .4s, visibility .4s; }
   .veil.open { opacity: 1; visibility: visible; }
   .top .links { flex-direction: column; }
-  .top .links a, .login { display: block; padding: 12px 14px; font-size: 1.25rem; }
-  .top nav .btn { background: var(--green); color: #fff; margin-top: 6px; }
+  .top .links a, .top .member a { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 8px 14px 8px 26px; border-radius: 14px; font-size: 1.08rem; }
+  .top nav .icon { width: 22px; height: 22px; color: var(--green); }
+  .top nav a[aria-current="page"] { background: var(--pale); font-weight: 500; }
+  .top.top nav a[aria-current="true"] { background: none; }
+  .top .member { display: block; margin: 12px 0 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .top .member p { padding: 0 14px 6px 26px; font-size: .9rem; color: var(--soft); }
+  .top nav .btn { flex: none; margin-top: auto; background: var(--green); color: #fff; }
   .stats { grid-template-columns: 1fr 1fr; row-gap: 40px; }
   .stats div { padding-right: 8px; }
   .belief { grid-template-columns: 1fr; gap: 28px; }
@@ -622,11 +630,11 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   /* The header steps aside while reading down and returns on the way up */
   .top { padding: 6px; transition: transform .35s cubic-bezier(.2, .8, .2, 1), background .4s, color .4s, box-shadow .4s; }
   .top.solid { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .down .top:not(:has(.open, :focus-visible)) { transform: translateY(calc(-100% - 2 * var(--inset) - 44px)); }
+  .down .top:not(.menu, :has(:focus-visible)) { transform: translateY(calc(-100% - 2 * var(--inset) - 44px)); }
   .logo { padding: 0 16px; }
+  .top .links a, .top .member a, .top .member p { padding-left: 22px; }
   .logo img { height: 36px; }
   .burger { width: 46px; height: 46px; }
-  .top nav { max-height: calc(100svh - 100px); overflow-y: auto; border-radius: 24px; }
 
   /* First screens fit on the screen */
   .hero { row-gap: 22px; padding: calc(var(--header) + 40px) 18px 20px; }
