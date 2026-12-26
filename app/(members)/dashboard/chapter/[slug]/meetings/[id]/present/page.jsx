@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Presenter from '@/components/app/Presenter';
 import { requireLeader } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
-import { day, longDay, number } from '@/lib/app/format';
+import { addDays, day, longDay, number } from '@/lib/app/format';
 import { isId } from '@/lib/app/forms';
 import { goalsFor } from '@/lib/app/goals';
 import { settings } from '@/lib/app/settings';
@@ -15,7 +15,7 @@ export default async function Present({ params }) {
   const { chapter } = await requireLeader(slug);
   const [meeting] = isId(id) ? await sql`select * from meetings where id = ${id} and chapter_id = ${chapter.id}` : [];
   if (!meeting) notFound();
-  const start = `${meeting.held_on.slice(0, 5)}01-01`;
+  const start = addDays(meeting.held_on, -365);
   const [{ agenda }, visitors, members, [speaker], [result], [week], news, goals] = await Promise.all([
     settings(),
     sql`select v.name, v.company, v.business_type, m.name as host from visitors v left join members m on m.id = v.invited_by where v.meeting_id = ${id} and v.status <> 'missed' order by v.name`,
@@ -32,7 +32,7 @@ export default async function Present({ params }) {
     visitors: () => [visitors.length ? { list: visitors.map(row => ({ title: row.name, text: [row.company, row.business_type, row.host && `guest of ${row.host}`].filter(Boolean).join(', ') })) } : { text: 'No visitors today. Who can we invite next week?' }],
     members: () => members.map(row => ({ title: row.name, text: row.ask ? `This week I am looking for: ${row.ask}` : row.ideal_referral && `A good referral for me: ${row.ideal_referral}`, photo: face(row), list: [{ title: [row.company, row.category].filter(Boolean).join(', ') }] })),
     speaker: () => [speaker ? { title: speaker.name, text: speaker.topic || speaker.company, photo: face(speaker) } : { text: 'No speaker is planned today.' }],
-    numbers: () => [{ numbers: [['referrals this week', number(week.referrals)], ['one-to-ones this week', number(week.meets)], ['referrals this year', number(result.referrals)], ['one-to-ones this year', number(result.meets)], ['visitors this year', number(result.visitors)]], list: goals.filter(goal => !goal.member_id).map(goal => ({ title: `Goal by ${day(goal.to_on)}`, text: `${number(goal.done)} of ${number(goal.target)} ${{ referrals: 'referrals', meets: 'one-to-ones', visitors: 'visitors', learning: 'learning hours' }[goal.kind]}` })) }],
+    numbers: () => [{ numbers: [['referrals this week', number(week.referrals)], ['one-to-ones this week', number(week.meets)], ['referrals in 12 months', number(result.referrals)], ['one-to-ones in 12 months', number(result.meets)], ['visitors in 12 months', number(result.visitors)]], list: goals.filter(goal => !goal.member_id).map(goal => ({ title: `Goal by ${day(goal.to_on)}`, text: `${number(goal.done)} of ${number(goal.target)} ${{ referrals: 'referrals', meets: 'one-to-ones', visitors: 'visitors', learning: 'learning hours' }[goal.kind]}` })) }],
     news: () => (news.length ? news.map(row => ({ title: row.title, text: row.body })) : [{ text: 'No news this week.' }]),
   };
   const slides = agenda.flatMap(part => make[part.kind]().map(slide => ({ part: part.title, seconds: Math.round(part.minutes * 60), title: part.title, ...slide, text: slide.text || part.text })));

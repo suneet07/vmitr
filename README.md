@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-The website runs without any settings. The member area needs a database: see [Member area](#member-area). Until one is connected, `/login` points members to the existing system.
+The website runs without any settings. The member area needs a database: see [Try it on your computer](#try-it-on-your-computer). Until one is connected, `/login` points members to the existing system.
 
 ## Publish it
 
@@ -43,6 +43,7 @@ Other old addresses, such as `/about.html`, already redirect to the new pages. T
 - `app/(members)/`: the member area, sign-in, visitor booking and privacy notice, plus `members.css` with the dashboard colours at the top
 - `components/app/` and `lib/app/`: the parts and rules of the member area
 - `db/migrations/`: the database, as numbered SQL files
+- `compose.yaml`, `Dockerfile` and `docker/`: only for trying it on your own computer
 - `components/`: the parts the pages are made of
 - `data/`: the text for services, chapters (`plans.jsx`), team and member quotes. Most wording changes happen here.
 - `lib/site.js`: phone number, WhatsApp number, email, address, map pin, member login link and the agency link in the footer
@@ -52,20 +53,59 @@ Other old addresses, such as `/about.html`, already redirect to the new pages. T
 
 ## Member area
 
-Members pass referrals, record business and one-to-ones, and invite visitors. Chapter leaders run the weekly meeting. Vmitr admins manage chapters and members.
+Members pass referrals, record business and one-to-ones, invite visitors, book events, take courses and write to each other. Chapter leaders run the weekly meeting and look after goals, speakers, applications and new members. Vmitr admins manage chapters, members, fees, payments, events, training and emails.
 
-### Connect the database
+### Try it on your computer
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), nothing else. Start it, then:
+
+1. Get the code: on GitHub choose the branch, then Code, Download ZIP, and unzip it.
+2. Open the unzipped folder (the one with `compose.yaml` in it), right-click an empty spot and choose "Open in Terminal".
+3. Run:
+
+```
+docker compose up --build
+```
+
+The first start takes several minutes. When it says "Vmitr is ready", open http://localhost:3000/sign-in. The password for everyone is `vmitr-test-2026`:
+
+| Sign in as | To see it as |
+| --- | --- |
+| admin@example.com | Vmitr admin |
+| asha@example.com | Chapter head |
+| bharat@example.com | Meeting lead |
+| charu@example.com | Visitor host |
+| esha@example.com | Membership lead |
+| farhan@example.com | Growth lead |
+| gita@example.com | Page editor |
+| dev@example.com | Member |
+| kabir@example.com | Head of the other chapter |
+
+Without signing in, try `/chapters/arambh`, `/visit/arambh` and `/apply/arambh`.
+
+Press Ctrl+C to stop. Your changes are still there next time. `docker compose down -v` deletes them, so the next start is fresh.
+
+**What is made up or simulated here:** every person, chapter detail and price. Payments use a "Pretend to pay" button. Emails are written to Admin, More, Email log and go nowhere; the same page has a button for the daily reminders. The helper gives suggestions but answers no questions, unless you set `ANTHROPIC_API_KEY`.
+
+Everything stays on your computer. Do not put real members in it: the passwords in `compose.yaml` are examples.
+
+### Connect the live site
 
 1. In the Vercel project, open Storage and add **Supabase**, in the Mumbai region. Vercel fills in the database settings by itself.
-2. In Settings, Environment Variables, add `SETUP_CODE` with a long random code of your choice, for Production.
+2. In Settings, Environment Variables, add `SETUP_CODE` and `CRON_SECRET`, each a long random code of your choice, for Production.
 3. Deploy again. The build creates the tables.
 4. Open `/setup`, enter the code and create the first admin. The page then closes for good, and `SETUP_CODE` can be removed.
+5. In Admin, add the chapters and members. Under More, Fees and GST, set the prices and the details for invoices. Without a price, an approved applicant joins without paying.
 
-Emails are optional. With `RESEND_API_KEY` and `MAIL_FROM` set (see `.env.example`), invitations, password links, new referrals and visitor confirmations are emailed. Without them, admins send links by WhatsApp.
+Switch these on when you have the accounts (names in `.env.example`):
 
-### Work on it locally
+- **Emails**, with Resend. Without it, admins send links by WhatsApp and every email is only written to the log.
+- **Online payments**, with Razorpay. Without it, admins record payments by hand. Try it with Razorpay's own test keys first.
+- **Questions to the helper**, with a Claude API key. It sends the member's question, type of business and own totals to Anthropic, which keeps them for 30 days. Say so in the privacy notice before you turn it on.
 
-Copy `.env.example` to `.env.local`, fill it in from a test Supabase project, then run `npm run migrate` and `npm run seed`. The seed adds made-up people and prints how to sign in. It refuses to run on a database that already has members. Never point it at the live database.
+### Work on the code
+
+Copy `.env.example` to `.env.local`, fill it in from a test Supabase project, then run `npm run migrate`, `npm run seed` and `npm run dev`. Never point the seed at the live database; it refuses to run where members already exist.
 
 To change the database, add a new numbered file to `db/migrations`; never edit one that has already run. The live build runs new files once. Previews never change the database.
 
@@ -75,6 +115,11 @@ To change the database, add a new numbered file to `db/migrations`; never edit o
 - The amount of a business entry is visible only to the member who entered it. Group totals show only once three members have entered business (`lib/app/stats.js`).
 - Submitting a weekly meeting closes the chapter's entries up to that date. The chapter head can unlock the latest one.
 - One member per category in a chapter; an admin can allow an exception per member.
+- The participation score, the parts of a meeting and the words of every automatic email are set by an admin, not in the code.
+- GST is added only once both a GSTIN and a rate are entered. An invoice keeps the details it was made with. An accountant should check the first ones.
+- A payment counts only after Razorpay confirms it to the server (`lib/app/razorpay.js`), never on the browser's word alone.
+- Each automatic email has a key, so running the daily reminders twice sends nothing twice (`lib/app/daily.js`).
+- A member's contact card and name on the public chapter page appear only after they switch the card on.
 - To answer a data deletion request, remove the member, then use "Erase personal details". If details ever leak, tell the people affected and the Data Protection Board of India. A lawyer should check the privacy notice (`app/(members)/privacy`) before launch.
 
 ## Good to know

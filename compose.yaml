@@ -1,5 +1,5 @@
 # Vmitr on your own computer, with made-up members: docker compose up --build
-# Nothing here is shared with the internet, and no real money or email is sent. See "Try it on your computer" in README.md.
+# Nothing here is shared with the internet, and no real money or email is sent. README.md explains it, under "Try it on your computer".
 name: vmitr
 services:
   website:
