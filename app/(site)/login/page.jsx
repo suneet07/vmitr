@@ -1,7 +1,10 @@
 import { CalendarCheck, LockKey, ShieldCheck, UserCheck } from '@phosphor-icons/react/dist/ssr';
+import { connection } from 'next/server';
+import { redirect } from 'next/navigation';
 import Button from '@/components/Button';
 import Go from '@/components/Go';
 import Light from '@/components/Light';
+import { connected } from '@/lib/app/db';
 import { memberLogin } from '@/lib/site';
 
 export const metadata = {
@@ -16,8 +19,10 @@ const perks = [
   { icon: ShieldCheck, text: 'Secure two-factor authentication' },
 ];
 
-/* Sign-in itself stays on the existing Vmitr member system; no passwords are handled here */
-export default function Login() {
+/* Opens the new member area once its database is connected. Until then, members sign in on the existing Vmitr system. */
+export default async function Login() {
+  await connection();
+  if (connected) redirect('/sign-in');
   return (
     <main id="home">
       <section className="hero sub login-hero" aria-label="Member login">

@@ -17,7 +17,7 @@ import { whatsapp } from '@/lib/site';
 
 /* Newsreader, a light serif, for the welcome line only */
 const newsreader = localFont({
-  src: [{ path: '../fonts/newsreader-light-normal.woff2', style: 'normal' }, { path: '../fonts/newsreader-light-italic.woff2', style: 'italic' }],
+  src: [{ path: '../../fonts/newsreader-light-normal.woff2', style: 'normal' }, { path: '../../fonts/newsreader-light-italic.woff2', style: 'italic' }],
   weight: '300',
   display: 'swap',
   fallback: ['Georgia', 'serif'],

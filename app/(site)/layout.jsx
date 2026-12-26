@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import './globals.css';
 
-const geist = localFont({ src: './fonts/geist-latin.woff2', weight: '100 900', display: 'swap', variable: '--font-geist' });
+const geist = localFont({ src: '../fonts/geist-latin.woff2', weight: '100 900', display: 'swap', variable: '--font-geist' });
 
 export const metadata = {
   title: { default: 'Vmitr | Dosti Aur Vyapaar', template: '%s | Vmitr' },
