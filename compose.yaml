@@ -1,0 +1,44 @@
+# Vmitr on your own computer, with made-up members: docker compose up --build
+# Nothing here is shared with the internet, and no real money or email is sent. See "Try it on your computer" in README.md.
+name: vmitr
+services:
+  website:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { database: { condition: service_healthy }, sign-in: { condition: service_started } }
+    environment:
+      POSTGRES_URL: postgresql://postgres:vmitr-local@database:5432/postgres
+      AUTH_URL: http://sign-in:9999
+      AUTH_SECRET: &secret vmitr-local-secret-only-for-this-computer
+      SITE_URL: http://localhost:3000
+      PAYMENT_TEST_MODE: "1"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+  sign-in:
+    image: supabase/gotrue:v2.200.0
+    restart: on-failure
+    depends_on: { database: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:3000
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgresql://postgres:vmitr-local@database:5432/postgres?search_path=auth&sslmode=disable
+      GOTRUE_JWT_SECRET: *secret
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+
+  database:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: vmitr-local }
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./docker/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"], interval: 2s, retries: 60 }
+
+volumes:
+  data:

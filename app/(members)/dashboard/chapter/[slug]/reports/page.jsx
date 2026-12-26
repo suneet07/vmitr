@@ -1,7 +1,8 @@
 import { Card, Empty, Field, PageHead, Tabs } from '@/components/app/Bits';
 import PrintButton from '@/components/app/PrintButton';
+import Sheet from '@/components/app/Sheet';
 import { requireLeader } from '@/lib/app/auth';
-import { day, number } from '@/lib/app/format';
+import { day } from '@/lib/app/format';
 import { isDate } from '@/lib/app/forms';
 import { reports } from '@/lib/app/reports';
 import { readPeriod } from '@/lib/app/stats';
@@ -32,10 +33,7 @@ export default async function Reports({ params, searchParams }) {
           </form>
         )}
         {rows.length ? (
-          <div className="table"><table>
-            <thead><tr>{columns.map(([title, type]) => <th key={title} className={type === 'number' ? 'num' : undefined}>{title}</th>)}</tr></thead>
-            <tbody>{rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column} className={columns[column][1] === 'number' ? 'num' : undefined}>{columns[column][1] === 'number' ? number(value) : value}</td>)}</tr>)}</tbody>
-          </table></div>
+          <Sheet columns={columns} rows={rows} />
         ) : <Empty>{report.note ? 'There is not enough to show for these dates.' : 'Nothing was recorded for these dates.'}</Empty>}
         {report.note && <p className="quiet" style={{ marginTop: 14 }}>{report.note}</p>}
       </Card>

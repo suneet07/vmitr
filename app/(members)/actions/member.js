@@ -4,16 +4,17 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireChapterMember, requireMember } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
-import { action, choice, date, email, id, link, phone, Problem, text, whole } from '@/lib/app/forms';
+import { action, choice, date, email, gstin, id, link, phone, Problem, text, whole } from '@/lib/app/forms';
 import { businessKind, heat, longDay, referralStatus, time, today } from '@/lib/app/format';
-import { send } from '@/lib/app/mail';
+import { reachable } from '@/lib/app/entries';
+import { tell } from '@/lib/app/mail';
 import { siteUrl } from '@/lib/app/people';
 
 const locked = new Problem('This entry was closed with a weekly meeting, so it can no longer be changed.');
 
 const colleague = async (me, memberId) => {
-  const [other] = await sql`select id, name, email from members where id = ${memberId} and chapter_id = ${me.chapter_id} and status = 'active' and id <> ${me.id}`;
-  if (!other) throw new Problem('Please choose another active member of your chapter.');
+  const [other] = await sql`select id, name, email from members m where id = ${memberId} and ${reachable(me)}`;
+  if (!other) throw new Problem('Please choose an active member of your chapter, or someone you are connected with.');
   return other;
 };
 
@@ -37,7 +38,7 @@ export const saveReferral = action(async form => {
     if (!saved) throw new Problem('This referral can no longer be changed, because the member has started on it or the week was closed.');
   } else {
     await sql`insert into referrals ${sql({ ...values, chapter_id: me.chapter_id, giver_id: me.id })}`;
-    await send(receiver.email, `${me.name} has a referral for you`, [`Hello ${receiver.name},`, `${me.name} has passed you a referral. Their contact details are in your dashboard. A quick call usually works best.`], { label: 'See the referral', href: `${siteUrl()}/dashboard/referrals` });
+    await tell('referral', receiver.email, { name: receiver.name, from: me.name }, { href: '/dashboard/referrals' });
   }
   redirect('/dashboard/referrals?view=given&done=referral');
 });
@@ -130,9 +131,7 @@ export const deleteEntry = action(async form => {
 
 export const saveProfile = action(async form => {
   const me = await requireMember();
-  const gstin = text(form, 'gstin', 'the GSTIN', { max: 15, optional: true }).toUpperCase();
   const pan = text(form, 'pan', 'the PAN', { max: 10, optional: true }).toUpperCase();
-  if (gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) throw new Problem('Please check the GSTIN. It has 15 letters and numbers.');
   if (pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) throw new Problem('Please check the PAN. It looks like ABCDE1234F.');
   const ask = text(form, 'weekly_ask', 'this week’s ask', { max: 300, optional: true });
   await sql`update members set ${sql({
@@ -144,7 +143,7 @@ export const saveProfile = action(async form => {
     weekly_ask_on: ask === me.weekly_ask ? me.weekly_ask_on : today(),
     website: link(form, 'website', 'the website address'),
     city: text(form, 'city', 'the area', { max: 80, optional: true }),
-    gstin,
+    gstin: gstin(form),
     pan,
   })} where id = ${me.id}`;
   revalidatePath('/dashboard', 'layout');
@@ -190,7 +189,7 @@ export const inviteVisitor = action(async form => {
   if (!saved) throw new Problem('Someone has already invited this person to that meeting.');
   const href = `${siteUrl()}/visit/${me.chapter_slug}?invite=${saved.id}`;
   const about = `${longDay(when.held_on)}, ${time(when.start_time)}, ${when.venue}`;
-  await send(visitor.email, `${me.name} has invited you to a Vmitr meeting`, [`Hello ${visitor.name},`, `${me.name} would like you to visit the ${me.chapter} chapter of Vmitr and meet other business owners.`, about], { label: 'Confirm your visit', href });
+  await tell('visit_invitation', visitor.email, { name: visitor.name, from: me.name, chapter: me.chapter, when: `${longDay(when.held_on)}, ${time(when.start_time)}`, venue: when.venue }, { href });
   revalidatePath('/dashboard/visitors');
   return { done: `${visitor.name} is on the list. Now send the invitation.`, share: { phone: visitor.phone, text: `Hello ${visitor.name}, I would like to invite you to our Vmitr business meeting on ${about}. Please confirm here: ${href}` } };
 });

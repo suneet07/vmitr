@@ -1,6 +1,6 @@
 import { saveMember } from '@/app/(members)/actions/admin';
 import { sql } from '@/lib/app/db';
-import { jobNames, phoneText, today } from '@/lib/app/format';
+import { jobNames, jobWork, phoneText, today } from '@/lib/app/format';
 import { Field } from './Bits';
 import Form from './Form';
 
@@ -20,7 +20,7 @@ export default async function MemberForm({ member }) {
       <Field label="Joined"><input name="joined_on" type="date" required defaultValue={member?.joined_on ?? today()} /></Field>
       <Field label="Renewal"><input name="renews_on" type="date" defaultValue={member?.renews_on ?? ''} /></Field>
       <fieldset className="wide"><legend>Chapter jobs</legend><div style={{ display: 'grid', gap: 10 }}>
-        {Object.entries({ head: 'runs everything in the chapter', meetings: 'takes attendance and sees reports', visitors: 'follows up visitors' }).map(([job, text]) => <label key={job} className="tick"><input type="checkbox" name={`job-${job}`} value="yes" defaultChecked={member?.jobs?.includes(job)} /><span>{jobNames[job]} <small>{text}</small></span></label>)}
+        {Object.entries(jobWork).map(([job, text]) => <label key={job} className="tick"><input type="checkbox" name={`job-${job}`} value="yes" defaultChecked={member?.jobs?.includes(job)} /><span>{jobNames[job]} <small>{text}</small></span></label>)}
         <label className="tick"><input type="checkbox" name="is_admin" value="yes" defaultChecked={member?.is_admin} /><span>Vmitr admin <small>manages every chapter and member</small></span></label>
       </div></fieldset>
     </Form>

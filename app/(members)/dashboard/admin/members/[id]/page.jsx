@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
 import { erase, invite, setStatus } from '../../../../actions/admin';
+import { adminRenewal } from '../../../../actions/pay';
 import { Card, Field, News, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
 import MemberForm from '@/components/app/MemberForm';
 import { requireAdmin } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
-import { memberStatus } from '@/lib/app/format';
+import { day, memberStatus, paymentMethods } from '@/lib/app/format';
 import { isId } from '@/lib/app/forms';
 
 export const metadata = { title: 'Edit a member' };
@@ -30,6 +31,13 @@ export default async function EditMember({ params, searchParams }) {
             {member.status === 'active' && status('suspended', 'Suspend', 'plain')}
             {member.status !== 'left' && <details><summary className="text-link">Remove from Vmitr</summary><p className="quiet" style={{ margin: '10px 0' }}>Their login is deleted and their category opens up. Past entries stay in the reports.</p>{status('left', 'Remove this member', 'danger')}</details>}
           </div></Card>}
+          {member.email && member.chapter_id && member.status !== 'left' && <Card title="Record a renewal"><details><summary className="text-link">{member.renews_on ? `Runs until ${day(member.renews_on)}` : 'No renewal date yet'}</summary><Form action={adminRenewal} submit="Record the payment" clear>
+            <input type="hidden" name="member" value={id} />
+            <Field label="Years"><select name="years"><option>1</option><option>2</option><option>3</option></select></Field>
+            <Field label="Amount before GST, ₹"><input name="amount" inputMode="numeric" required /></Field>
+            <Field label="Paid by"><select name="method">{Object.entries(paymentMethods).filter(([key]) => !['online', 'test'].includes(key)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
+            <Field label="Reference (optional)"><input name="reference" maxLength={100} /></Field>
+          </Form></details></Card>}
           {member.email && member.status === 'left' && <Card title="Erase personal details"><p className="quiet" style={{ marginBottom: 14 }}>For a data deletion request. This cannot be undone.</p><Form action={erase} submit="Erase their details" tone="danger">{hidden}<Field label="Type ERASE to confirm" wide><input name="confirm" autoComplete="off" /></Field></Form></Card>}
         </div>
       </div>

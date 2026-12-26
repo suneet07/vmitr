@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
 import { action, choice, cleanPhone, date, email, id, isDate, isEmail, isId, link, phone, Problem, text, whole } from '@/lib/app/forms';
 import { jobNames, memberStatus, phoneText, plural, today } from '@/lib/app/format';
-import { send } from '@/lib/app/mail';
+import { tell } from '@/lib/app/mail';
 import { replanMeetings } from '@/lib/app/meetings';
 import { passwordLink, record, removeLogin } from '@/lib/app/people';
 import { loginAdmin } from '@/lib/app/supabase';
@@ -74,7 +74,7 @@ export const invite = action(async form => {
   const [member] = await sql`select * from members where id = ${id(form, 'id', 'the member')} and status = 'active'`;
   if (!member?.email) throw new Problem('Only active members with an email address can be invited.');
   const href = await passwordLink(member.id, 24 * 7);
-  const mailed = await send(member.email, 'Your Vmitr invitation', [`Hello ${member.name},`, 'Your Vmitr member account is ready. Choose a password to get started. The link works for 7 days.'], { label: 'Open my account', href });
+  const mailed = await tell('invitation', member.email, { name: member.name }, { href });
   await record(me, `Made a sign-in link for ${member.name}`, member.chapter_id);
   return {
     done: `${mailed ? `Emailed to ${member.email}. You can also send it yourself.` : 'The link is ready to send.'} It works once, for 7 days, and replaces any earlier link.`,
@@ -89,7 +89,7 @@ export const setStatus = action(async form => {
   if (memberId === me.id) throw new Problem('You cannot change your own status.');
   let member;
   try {
-    [member] = await sql`update members set status = ${status} where id = ${memberId} and email is not null returning *`;
+    [member] = await sql`update members set status = ${status}, left_on = ${status === 'left' ? sql`india_today()` : null} where id = ${memberId} and email is not null returning *`;
   } catch (error) {
     throw explain(error);
   }
@@ -114,10 +114,18 @@ export const erase = action(async form => {
     if (!member) throw new Problem('Remove the member first. Then their details can be erased.');
     await db`delete from images where member_id = ${memberId}`;
     await db`delete from change_requests where member_id = ${memberId}`;
-    await db`update members set name = 'Former member', company = '', email = null, phone = '', about = '', keywords = '', ideal_referral = '', weekly_ask = '', website = '', city = '', gstin = '', pan = '', photo_id = null, logo_id = null where id = ${memberId}`;
+    await db`update members set name = 'Former member', company = '', email = null, phone = '', about = '', keywords = '', ideal_referral = '', weekly_ask = '', website = '', city = '', gstin = '', pan = '', photo_id = null, logo_id = null, card_public = false where id = ${memberId}`;
     await db`update referrals set contact_name = 'Erased', contact_phone = '', contact_email = '', introduced = '', note = '' where giver_id = ${memberId} or receiver_id = ${memberId}`;
     await db`update business set note = '' where member_id = ${memberId}`;
     await db`update one_to_ones set notes = '', place = '' where member_id = ${memberId} or other_id = ${memberId}`;
+    await db`update testimonials set text = '', shown = false where from_id = ${memberId} or to_id = ${memberId}`;
+    await db`delete from connections where asked_by = ${memberId} or asked = ${memberId}`;
+    await db`delete from messages where from_id = ${memberId} or to_id = ${memberId}`;
+    await db`delete from posts where member_id = ${memberId}`;
+    await db`delete from group_members where member_id = ${memberId}`;
+    await db`delete from feedback where member_id = ${memberId}`;
+    await db`delete from emails where to_email = ${member.email}`;
+    await db`update applications set name = 'Erased', company = '', email = '', phone = '', gstin = '', about = '', experience = '', note = '' where member_id = ${memberId}`;
     await db`update activity set what = replace(what, ${member.name}, 'a former member') where what like ${`%${member.name.replace(/[\\%_]/g, '\\$&')}%`}`;
     await record(me, 'Erased the personal details of a former member', member.chapter_id, db);
   });
@@ -178,10 +186,11 @@ export const saveCategory = action(async form => {
   const me = await requireAdmin();
   const categoryId = id(form, 'id', 'the category', { optional: true });
   const name = text(form, 'name', 'the category name', { max: 80 });
+  const family = text(form, 'family', 'the related group', { max: 60, optional: true });
   const active = !categoryId || form.get('active') === 'yes';
   try {
-    if (categoryId) await sql`update categories set name = ${name}, active = ${active} where id = ${categoryId}`;
-    else await sql`insert into categories (name) values (${name})`;
+    if (categoryId) await sql`update categories set name = ${name}, family = ${family}, active = ${active} where id = ${categoryId}`;
+    else await sql`insert into categories (name, family) values (${name}, ${family})`;
   } catch (error) {
     throw explain(error);
   }

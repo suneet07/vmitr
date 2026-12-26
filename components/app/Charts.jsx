@@ -18,8 +18,9 @@ export function Steps({ steps }) {
   );
 }
 
+/* `of` on the first row sets what a full bar means */
 export function Bars({ rows }) {
-  const top = Math.max(...rows.map(row => row.value), 1);
+  const top = rows[0]?.of ?? Math.max(...rows.map(row => row.value), 1);
   return (
     <dl className="bars">
       {rows.map(({ label, value, text }) => (

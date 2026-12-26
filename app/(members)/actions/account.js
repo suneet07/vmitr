@@ -4,7 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { connected, sql } from '@/lib/app/db';
 import { action, email, Problem, text } from '@/lib/app/forms';
-import { mailReady, send } from '@/lib/app/mail';
+import { mailReady, tell } from '@/lib/app/mail';
 import { linkOwner, passwordLink, record, setPassword } from '@/lib/app/people';
 import { session } from '@/lib/app/supabase';
 
@@ -41,7 +41,7 @@ export const askForReset = action(async form => {
     select id, name from members m where email = ${address} and status = 'active'
       and not exists (select from password_links l where l.member_id = m.id and l.expires_at between now() + interval '58 minutes' and now() + interval '1 hour')`;
   if (member) {
-    await send(address, 'Set a new Vmitr password', [`Hello ${member.name},`, 'Use this link within one hour to set a new password. If you did not ask for it, you can ignore this email.'], { label: 'Set a new password', href: await passwordLink(member.id, 1) });
+    await tell('password', address, { name: member.name }, { href: await passwordLink(member.id, 1) });
   }
   return { done: 'If that address belongs to a member, a link is on its way. It works for one hour.' };
 });

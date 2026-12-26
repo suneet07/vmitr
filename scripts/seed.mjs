@@ -24,6 +24,7 @@ const people = [
 ];
 
 if ((await sql`select from members limit 1`).length) {
+  if (process.argv.includes('--if-empty')) process.exit(0);
   console.error('This database already has members, so nothing was added.');
   process.exit(1);
 }
@@ -70,5 +71,43 @@ for (let week = 48; week >= 0; week--) {
     await sql`insert into visitors ${sql({ chapter_id: north.id, meeting_id: meeting.id, invited_by: pick(members), name: `Test Visitor ${week}-${guest}`, company: 'Visitor Traders', business_type: 'Trading', phone: `+91700000${String(week * 10 + guest).padStart(4, '0')}`, status: open ? pick(['invited', 'confirmed']) : pick(['attended', 'attended', 'missed', 'joined']), consent_at: new Date(), created_at: daysAgo(week * 7 + 5) })}`;
   }
 }
-console.log(`Added 12 made-up people. Sign in as admin@example.com (admin), asha@example.com (chapter head), bharat@example.com (meetings), charu@example.com (visitors) or dev@example.com (member), with the password ${password}`);
+
+/* Versions 2 and 3: a little of everything. The fees are made up too; delete them before using this for real. */
+const [asha, bharat, charu, dev, esha, farhan, gita, hari, isha, jatin] = members;
+const one = async (table, row) => (await sql`insert into ${sql(table)} ${sql(row)} returning *`)[0];
+await sql`update members set card_public = true where id in ${sql([asha, bharat, dev, other])}`;
+await sql`update members set joined_on = ${daysAgo(20)} where id = ${isha}`;
+await sql`delete from attendance a using meetings m where m.id = a.meeting_id and a.member_id = ${isha} and m.held_on < ${daysAgo(20)}`;
+await sql`insert into jobs ${sql([{ member_id: esha, job: 'joining' }, { member_id: farhan, job: 'growth' }, { member_id: gita, job: 'page' }])}`;
+await sql`update chapters set about = 'We are a made-up chapter for trying things out. We meet every week, share what we need and help each other find customers.' where id = ${north.id}`;
+await sql`insert into fees ${sql([{ kind: 'joining', years: 1, amount: 1000 }, { kind: 'joining', years: 2, amount: 1800 }, { kind: 'renewal', years: 1, amount: 900 }, { kind: 'renewal', years: 2, amount: 1700 }, { kind: 'late', years: 1, amount: 100 }])}`;
+const person = (name, key, index) => ({ name, company: `${name.split(' ')[1]} Test Works`, email: `${key}@example.com`, phone: `+9160000000${String(index).padStart(2, '0')}`, about: 'A made-up business that wants to join.', chapter_id: north.id });
+await one('applications', { ...person('Lata Applicant', 'lata', 1), category_id: categories.Architect, referred_by: dev, track_code: 'test-application-lata' });
+await one('applications', { ...person('Mohan Applicant', 'mohan', 2), category_id: categories.Dentist, status: 'recommended', note: 'Met them twice. A good fit.', track_code: 'test-application-mohan' });
+const nina = await one('applications', { ...person('Nina Applicant', 'nina', 3), category_id: categories.Insurance, status: 'approved', track_code: 'test-application-nina' });
+await one('payments', { kind: 'joining', application_id: nina.id, chapter_id: north.id, label: 'Vmitr membership, 1 year', years: 1, amount: 1000, total: 1000 });
+const mixer = await one('events', { title: 'Evening for all chapters', about: 'Meet members of the other chapter over tea.', place: 'Sample Banquet, Demo Street', held_on: daysAgo(-18), start_time: '18:30', seats: 40, learning_hours: 1 });
+const workshop = await one('events', { title: 'Workshop: a clear introduction', about: 'Bring your one-minute introduction. We work on it together.', place: 'Test Hall, Example Road', held_on: daysAgo(-9), start_time: '17:00', seats: 20, price: 200, learning_hours: 2 });
+const past = await one('events', { title: 'New year business breakfast', place: 'Test Hall, Example Road', held_on: daysAgo(12), start_time: '08:30', learning_hours: 1 });
+await sql`insert into bookings ${sql([{ event_id: mixer.id, member_id: asha, came: false }, { event_id: mixer.id, member_id: other, came: false }, { event_id: past.id, member_id: dev, came: true }, { event_id: past.id, member_id: bharat, came: true }])}`;
+await sql`insert into learning ${sql([dev, bharat].map(member_id => ({ chapter_id: north.id, member_id, kind: 'event', title: past.title, hours: 1, learned_on: past.held_on, source: `event:${past.id}:${member_id}` })))}`;
+await sql`insert into learning ${sql(members.slice(0, 7).map((member_id, index) => ({ chapter_id: north.id, member_id, kind: pick(['book', 'podcast', 'workshop']), title: `Test learning ${index + 1}`, hours: 1 + upTo(5), learned_on: daysAgo(20 + index * 9) })))}`;
+await sql`insert into testimonials ${sql([{ from_id: asha, to_id: dev, text: 'The panels on our office went up in two days, and the bill has halved. A made-up example of a testimonial.' }, { from_id: dev, to_id: asha, text: 'Clear drawings and on time. Also made up.' }, { from_id: dev, to_id: hari, text: '' }])}`;
+await sql`insert into connections ${sql([{ asked_by: other, asked: asha, accepted: true }, { asked_by: other, asked: dev, accepted: false }])}`;
+await sql`insert into goals ${sql([{ chapter_id: north.id, member_id: null, kind: 'referrals', target: 90, from_on: daysAgo(60), to_on: daysAgo(-30) }, { chapter_id: north.id, member_id: null, kind: 'visitors', target: 30, from_on: daysAgo(60), to_on: daysAgo(-30) }, { chapter_id: north.id, member_id: dev, kind: 'meets', target: 12, from_on: daysAgo(60), to_on: daysAgo(-30) }])}`;
+await sql`insert into mentoring ${sql({ chapter_id: north.id, mentee_id: isha, mentor_id: dev, started_on: daysAgo(18), done: [1, 2] })}`;
+const [soon] = await sql`insert into meetings ${sql({ chapter_id: north.id, held_on: daysAgo(-6), start_time: '08:00', venue: 'Test Hall, Example Road' })} returning id`;
+await sql`insert into speakers ${sql({ meeting_id: soon.id, member_id: dev, topic: '' })}`;
+await sql`insert into news ${sql([{ chapter_id: north.id, title: 'Our meeting hall has a new entrance', body: 'Please use the side gate from next week. This is made-up news.', is_public: false }, { chapter_id: null, title: 'An evening for all chapters', body: 'Both chapters meet for one evening. Book your place under Events. This is made-up news.', is_public: true }])}`;
+const club = await one('groups', { name: 'Exporters', about: 'For members who sell outside India.', created_by: bharat });
+await sql`insert into group_members ${sql([{ group_id: club.id, member_id: bharat, state: 'in', is_owner: true }, { group_id: club.id, member_id: dev, state: 'in', is_owner: false }, { group_id: club.id, member_id: other, state: 'asked', is_owner: false }])}`;
+await sql`insert into posts ${sql([{ group_id: club.id, member_id: bharat, body: 'Does anyone know a good shipping agent for small parcels?' }, { group_id: club.id, member_id: dev, body: 'Yes, I will introduce you tomorrow.', at: new Date(Date.now() + 1000) }])}`;
+await sql`insert into messages ${sql([{ from_id: asha, to_id: dev, body: 'Could you speak at the meeting next week?' }])}`;
+const course = await one('courses', { title: 'Your first month at Vmitr', about: 'What to do in your first four meetings.', hours: 1 });
+await sql`insert into lessons ${sql([['A one-minute introduction', 'Say who you are, whom you help and what a good referral looks like.\n\nWrite it down. Read it aloud and time it.'], ['A good one-to-one', 'Meet for half an hour. Give each person the same time. End by naming one introduction you can make.'], ['Passing a referral', 'Ask your contact first. Add the referral on the same day, with what they need.']].map(([title, body], index) => ({ course_id: course.id, position: index + 1, title, body })))}`;
+const lead = await one('courses', { title: 'Running the weekly meeting', about: 'For meeting leads and chapter heads.', job: 'meetings', hours: 1 });
+await sql`insert into lessons ${sql([{ course_id: lead.id, position: 1, title: 'Before, during and after', body: 'Open the presenter before people arrive. Take attendance while members introduce themselves. Submit the meeting the same day.' }])}`;
+await sql`insert into feedback ${sql([{ member_id: bharat, score: 5, comment: 'I got two good customers this year. (made up)' }, { member_id: charu, score: 3, comment: 'More visitors, please. (made up)' }])}`;
+
+console.log(`Added 12 made-up people. Sign in as admin@example.com (admin), asha@example.com (chapter head), bharat@example.com (meetings), charu@example.com (visitors), esha@example.com (membership), farhan@example.com (growth), gita@example.com (public page), kabir@example.com (head of the other chapter) or dev@example.com (member), with the password ${password}`);
 await sql.end();

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { emailSummary } from '../../../../../actions/plan';
 import { moveVisitor, reopenMeeting, saveMeeting } from '../../../../../actions/chapter';
 import { AutoSave } from '@/components/app/Auto';
 import { Card, Empty, Field, PageHead, Reach, Tag } from '@/components/app/Bits';
@@ -42,7 +44,7 @@ export default async function Meeting({ params }) {
 
   return (
     <>
-      <PageHead title={longDay(meeting.held_on)}><Tag kind={meeting.status}>{{ planned: 'Open', submitted: 'Submitted and locked', holiday: 'Holiday' }[meeting.status]}</Tag></PageHead>
+      <PageHead title={longDay(meeting.held_on)}><Tag kind={meeting.status}>{{ planned: 'Open', submitted: 'Submitted and locked', holiday: 'Holiday' }[meeting.status]}</Tag>{meeting.status !== 'holiday' && <Link className="btn plain" href={`/dashboard/chapter/${slug}/meetings/${id}/present`}>Present the meeting</Link>}</PageHead>
       <p className="quiet" style={{ margin: '-12px 0 20px' }}>{time(meeting.start_time)}, {meeting.venue}{meeting.submitter && `. Submitted by ${meeting.submitter}, ${moment(meeting.submitted_at)}`}</p>
 
       <Card title="Visitors">
@@ -74,6 +76,7 @@ export default async function Meeting({ params }) {
           </Form>
         </Card>
       )}
+      {runs && meeting.status === 'submitted' && <Card title="Summary for members"><Form action={emailSummary} submit="Email the summary" tone="plain">{hidden}<p className="quiet wide">Attendance, referrals, one-to-ones, visitors and the next date. Each member gets it once.</p></Form></Card>}
       {locked && holds(me, 'head') && (
         <Card title={meeting.status === 'holiday' ? 'Not a holiday after all?' : 'Something wrong?'}><Form action={reopenMeeting} submit="Unlock this meeting" tone="plain">{hidden}<p className="quiet wide">Only the latest submitted meeting can be unlocked. It is noted in the activity log.</p></Form></Card>
       )}

@@ -3,7 +3,7 @@
 import { sql } from '@/lib/app/db';
 import { action, email, id, isId, phone, Problem, text } from '@/lib/app/forms';
 import { longDay, time } from '@/lib/app/format';
-import { send } from '@/lib/app/mail';
+import { tell } from '@/lib/app/mail';
 
 /* The public form for visiting a meeting. No sign-in, so it is limited and gives nothing away about who is already booked. */
 export const bookVisit = action(async form => {
@@ -38,6 +38,6 @@ export const bookVisit = action(async form => {
       on conflict (meeting_id, phone) do update set status = 'confirmed', consent_at = now() where visitors.status = 'invited'`;
   });
   const when = `${longDay(meeting.held_on)} at ${time(meeting.start_time)}`;
-  await send(visitor.email, 'Your visit to Vmitr is confirmed', [`Hello ${visitor.name},`, `We look forward to meeting you at the ${chapter.name} chapter on ${when}.`, `Venue: ${meeting.venue}`, 'Please bring your visiting cards.']);
+  await tell('visit_booked', visitor.email, { name: visitor.name, chapter: chapter.name, when, venue: meeting.venue });
   return { done: `See you on ${when}, ${meeting.venue}.` };
 });

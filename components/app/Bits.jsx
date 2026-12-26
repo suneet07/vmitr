@@ -34,7 +34,7 @@ export const Tabs = ({ items }) => <nav className="tabs" aria-label="View">{item
 
 const news = {
   referral: 'Referral saved.', business: 'Business saved. The amount stays private to you.', 'one-to-one': 'One-to-one saved. You both get credit for it.',
-  deleted: 'Entry deleted.', saved: 'Changes saved.', member: 'Member added. Now send them their sign-in link.', chapter: 'Chapter saved.', erased: 'Personal details erased.',
+  deleted: 'Entry deleted.', saved: 'Changes saved.', member: 'Member added. Now send them their sign-in link.', chapter: 'Chapter saved.', erased: 'Personal details erased.', deleted_application: 'Application deleted.', sent: 'Your email is on its way. Its result is in the list below.',
 };
 export const News = ({ done }) => (news[done] ? <p className="right news" role="status">{news[done]}</p> : null);
 
