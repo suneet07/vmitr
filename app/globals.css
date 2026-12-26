@@ -276,6 +276,7 @@ h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .team img { width: 100%; border-radius: var(--radius); }
 .team h3 { margin: 16px 8px 0; font-size: 1.2rem; }
 .team p { margin: 2px 8px 0; color: var(--soft); }
+.team-dots { display: none; }
 
 /* Contact */
 .contact { margin-top: var(--space); }
@@ -713,7 +714,13 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .compare thead th { width: 60px; padding-bottom: 12px; font-size: .82rem; }
   .compare thead th:last-child { width: 86px; }
 
-  .team li { flex-basis: 56vw; }
+  /* One person at a time; the dots show how many there are */
+  .team ul { scroll-snap-type: x mandatory; scroll-padding-inline: 0; }
+  .team li { flex-basis: 100%; scroll-snap-align: center; scroll-snap-stop: always; text-align: center; }
+  .team-dots { display: flex; justify-content: center; margin-top: 10px; }
+  .team-dots button { display: grid; place-items: center; width: 28px; height: 36px; padding: 0; border: 0; background: none; }
+  .team-dots i { width: 8px; height: 8px; border-radius: 99px; background: #b9cac3; transition: background .3s, transform .3s; }
+  .team-dots [aria-current] i { background: var(--green); transform: scale(1.35); }
   .team h3 { margin-top: 12px; font-size: 1.1rem; }
 
   .invite, .who-text { padding: 22px 18px; }
