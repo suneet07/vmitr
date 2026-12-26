@@ -29,7 +29,7 @@ export default function Footer() {
         </address>
       </div>
       <div className="foot-base">
-        <p>©2026 Vmitr. All rights reserved. Managed by <Go href={agency.href}>{agency.name}</Go></p>
+        <p>©2026 Vmitr. All rights reserved. <span className="credit">Managed by <Go href={agency.href}>{agency.name}</Go></span></p>
         <p>Vmitr is part of Vyappar Network International Pvt Ltd.</p>
       </div>
     </footer>
