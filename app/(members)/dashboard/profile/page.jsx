@@ -4,7 +4,7 @@ import Form from '@/components/app/Form';
 import Picture from '@/components/app/Picture';
 import { requireMember } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
-import { day, phoneText, planNames } from '@/lib/app/format';
+import { day, phoneText } from '@/lib/app/format';
 
 export const metadata = { title: 'My profile' };
 
@@ -43,7 +43,7 @@ export default async function Profile() {
         </div>
         <div className="stack w4" style={{ alignContent: 'start' }}>
           <Card title="Membership"><dl className="facts">
-            {[['Name', me.name], ['Business name', me.company], ['Category', me.category], ['Email', me.email], ['Chapter', me.chapter], ['Plan', planNames[me.plan]], ['Member since', day(me.joined_on)], ['Renewal', day(me.renews_on)]].map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {[['Name', me.name], ['Business name', me.company], ['Category', me.category], ['Email', me.email], ['Chapter', me.chapter], ['Member since', day(me.joined_on)], ['Renewal', day(me.renews_on)]].map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl></Card>
           <Card title="Ask for a change">
             <p className="quiet" style={{ marginBottom: 14 }}>Vmitr checks changes to your name, business name and category.</p>

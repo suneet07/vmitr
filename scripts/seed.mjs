@@ -30,8 +30,8 @@ if ((await sql`select from members limit 1`).length) {
 
 const categories = Object.fromEntries((await sql`select name, id from categories`).map(row => [row.name, row.id]));
 const today = new Date(`${daysAgo(0)}T00:00:00Z`).getUTCDay();
-const [north] = await sql`insert into chapters ${sql({ name: 'Test North', slug: 'test-north', area: 'North Delhi', meeting_day: (today + 6) % 7, meeting_time: '08:00', venue: 'Test Hall, Example Road' })} returning id`;
-const [south] = await sql`insert into chapters ${sql({ name: 'Test South', slug: 'test-south', area: 'South Delhi', meeting_day: 5, meeting_time: '18:30', venue: 'Sample Banquet, Demo Street' })} returning id`;
+const [north] = await sql`insert into chapters ${sql({ name: 'Arambh', slug: 'arambh', area: 'North Delhi', meeting_day: (today + 6) % 7, meeting_time: '08:00', venue: 'Test Hall, Example Road' })} returning id`;
+const [south] = await sql`insert into chapters ${sql({ name: 'Shubarambh', slug: 'shubarambh', area: 'South Delhi', meeting_day: 5, meeting_time: '18:30', venue: 'Sample Banquet, Demo Street' })} returning id`;
 
 async function add(name, values) {
   const { data, error } = await admin.createUser({ email: values.email, password, email_confirm: true });
@@ -44,7 +44,7 @@ const contact = (key, index) => ({ email: `${key}@example.com`, phone: `+9190000
 await add('Vani Admin', { ...contact('admin', 99), is_admin: true });
 const members = [];
 for (const [index, [name, company, category, key]] of people.entries()) {
-  members.push(await add(name, { ...contact(key, index), company, category_id: categories[category], chapter_id: north.id, renews_on: daysAgo(-20 - index * 25), plan: index % 3 ? 'arambh' : 'shubarambh', city: 'Rohini', keywords: `${category}, Delhi`, about: `${company} is a made-up business used for testing.`, ideal_referral: 'Owners of new shops and offices in north Delhi.', weekly_ask: 'An introduction to a school principal', weekly_ask_on: daysAgo(3) }));
+  members.push(await add(name, { ...contact(key, index), company, category_id: categories[category], chapter_id: north.id, renews_on: daysAgo(-20 - index * 25), city: 'Rohini', keywords: `${category}, Delhi`, about: `${company} is a made-up business used for testing.`, ideal_referral: 'Owners of new shops and offices in north Delhi.', weekly_ask: 'An introduction to a school principal', weekly_ask_on: daysAgo(3) }));
 }
 const other = await add('Kabir Elsewhere', { ...contact('kabir', 50), company: 'Elsewhere Studio', category_id: categories.Photographer, chapter_id: south.id });
 await sql`insert into jobs ${sql([{ member_id: members[0], job: 'head' }, { member_id: members[1], job: 'meetings' }, { member_id: members[2], job: 'visitors' }, { member_id: other, job: 'head' }])}`;

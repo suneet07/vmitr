@@ -1,6 +1,6 @@
 import { saveMember } from '@/app/(members)/actions/admin';
 import { sql } from '@/lib/app/db';
-import { jobNames, phoneText, planNames, today } from '@/lib/app/format';
+import { jobNames, phoneText, today } from '@/lib/app/format';
 import { Field } from './Bits';
 import Form from './Form';
 
@@ -17,7 +17,6 @@ export default async function MemberForm({ member }) {
       <Field label="Chapter"><select name="chapter_id" defaultValue={member?.chapter_id ?? ''}><option value="">No chapter (Vmitr staff)</option>{chapters.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <Field label="Category"><select name="category_id" defaultValue={member?.category_id ?? ''}><option value="">Choose a category</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <label className="tick wide"><input type="checkbox" name="category_exception" value="yes" defaultChecked={member?.category_exception} /><span>Allow a second member in this category<br /><small>Normally a chapter has one member per category.</small></span></label>
-      <Field label="Plan"><select name="plan" defaultValue={member?.plan ?? ''}><option value="">Not set</option>{Object.entries(planNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
       <Field label="Joined"><input name="joined_on" type="date" required defaultValue={member?.joined_on ?? today()} /></Field>
       <Field label="Renewal"><input name="renews_on" type="date" defaultValue={member?.renews_on ?? ''} /></Field>
       <fieldset className="wide"><legend>Chapter jobs</legend><div style={{ display: 'grid', gap: 10 }}>

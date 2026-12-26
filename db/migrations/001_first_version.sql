@@ -35,7 +35,6 @@ create table members (
   phone text not null default '',
   status text not null default 'active' check (status in ('active', 'suspended', 'left')),
   is_admin boolean not null default false,
-  plan text check (plan in ('arambh', 'shubarambh')),
   joined_on date not null default india_today(),
   renews_on date,
   category_exception boolean not null default false, -- an admin allowed a second member in this category

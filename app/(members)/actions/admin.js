@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
 import { action, choice, cleanPhone, date, email, id, isDate, isEmail, isId, link, phone, Problem, text, whole } from '@/lib/app/forms';
-import { jobNames, memberStatus, phoneText, planNames, plural, today } from '@/lib/app/format';
+import { jobNames, memberStatus, phoneText, plural, today } from '@/lib/app/format';
 import { send } from '@/lib/app/mail';
 import { replanMeetings } from '@/lib/app/meetings';
 import { passwordLink, record, removeLogin } from '@/lib/app/people';
@@ -33,7 +33,6 @@ export const saveMember = action(async form => {
     chapter_id: chapter,
     category_id: id(form, 'category_id', 'a category', { optional: !chapter }),
     category_exception: form.get('category_exception') === 'yes',
-    plan: form.get('plan') ? choice(form, 'plan', 'a plan', Object.keys(planNames)) : null,
     joined_on: date(form, 'joined_on', 'joining'),
     renews_on: date(form, 'renews_on', 'renewal', { optional: true }),
     is_admin: form.get('is_admin') === 'yes',
