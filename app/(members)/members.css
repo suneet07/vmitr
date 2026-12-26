@@ -295,6 +295,12 @@ form.stack { gap: 18px; }
 form.stack > .btn { justify-self: start; }
 :is(.people, .ask) + .card, .card + .people, .grid + .card { margin-top: var(--gap); }
 
+.offline:empty { display: none; }
+.offline { position: sticky; top: 8px; z-index: 5; margin-bottom: var(--gap); padding: 10px 14px; border-radius: var(--round); background: #fae3c2; color: #5e3603; }
+@media (max-width: 999px) { .offline { top: 64px; } }
+.wide-install, .install { width: 100%; margin-top: 18px; }
+.menu .install { margin: 0; border: 0; font-size: .9rem; }
+
 /* Following an application */
 .track { display: grid; gap: 0; margin: 22px 0; }
 .track li { position: relative; padding: 0 0 20px 34px; color: var(--soft); }

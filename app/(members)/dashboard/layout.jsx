@@ -1,5 +1,6 @@
 import { signOut } from '../actions/account';
 import Side from '@/components/app/Side';
+import { Offline } from '@/components/Pwa';
 import { Face } from '@/components/app/Bits';
 import { requireMember } from '@/lib/app/auth';
 import { sql } from '@/lib/app/db';
@@ -12,7 +13,7 @@ export default async function DashboardLayout({ children }) {
   return (
     <div className="app">
       <Side unread={unread} chapter={me.chapter_slug} jobs={me.jobs} isAdmin={me.is_admin} name={me.name} face={<Face person={me} />} signOut={signOut} />
-      <main>{children}</main>
+      <main><Offline />{children}</main>
     </div>
   );
 }

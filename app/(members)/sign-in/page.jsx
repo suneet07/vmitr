@@ -5,6 +5,7 @@ import { signIn } from '../actions/account';
 import { Field } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import Form from '@/components/app/Form';
+import { Install } from '@/components/Pwa';
 import { currentMember } from '@/lib/app/auth';
 import { connected } from '@/lib/app/db';
 import { memberLogin } from '@/lib/site';
@@ -24,6 +25,7 @@ export default async function SignIn() {
       </Form>
       <p style={{ marginTop: 18 }}><Link className="text-link" href="/forgot">Forgot your password?</Link></p>
       <p className="quiet" style={{ marginTop: 18 }}>Vmitr is by invitation. Your account opens with the link Vmitr sends you. Looking for the earlier dashboard? <a className="text-link" href={memberLogin}>It is still here</a>.</p>
+      <Install className="btn plain wide-install" />
     </Door>
   );
 }

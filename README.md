@@ -103,6 +103,14 @@ Switch these on when you have the accounts (names in `.env.example`):
 - **Online payments**, with Razorpay. Without it, admins record payments by hand. Try it with Razorpay's own test keys first.
 - **Questions to the helper**, with a Claude API key. It sends the member's question, type of business and own totals to Anthropic, which keeps them for 30 days. Say so in the privacy notice before you turn it on.
 
+### Vmitr as an app
+
+The website and the member area install as one app. In Chrome or Edge, open the menu and choose Install app; members also have "Install the app" in their account menu. On an iPhone, tap Share, then Add to Home Screen. The app opens the dashboard for someone who has signed in on that device, and the website for everyone else.
+
+To try it on an Android phone before the site is live: start Vmitr on your computer as above, turn on USB debugging on the phone, and connect it by cable. In Chrome on the computer open `chrome://inspect/#devices`, choose Port forwarding, add port `3000` for `localhost:3000` and enable it. Then open `http://localhost:3000` in Chrome on the phone and install it. It works while the cable is connected. Phones only install from a secure address, so the computer's network address does not work.
+
+Without internet, the website's pages still open. Member, chapter and admin pages and photos are never kept on the device by the app, because devices are shared; they show "You have no internet" instead. `public/sw.js` decides this: never add a private page to its list, and raise its number after a change. The icons are in `public/app`.
+
 ### Work on the code
 
 Copy `.env.example` to `.env.local`, fill it in from a test Supabase project, then run `npm run migrate`, `npm run seed` and `npm run dev`. Never point the seed at the live database; it refuses to run where members already exist.

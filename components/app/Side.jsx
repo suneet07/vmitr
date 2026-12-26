@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { Briefcase, Buildings, CalendarDots, CaretDown, CaretUpDown, ChartBar, Coffee, DotsThreeCircle, Handshake, House, Receipt, UserPlus, UsersThree } from '@phosphor-icons/react';
+import { Install } from '../Pwa';
 import { morePages } from '@/lib/app/pages';
 
 const pages = {
@@ -52,6 +53,7 @@ export default function Side({ unread, chapter, jobs, isAdmin, name, face, signO
           <Link href="/dashboard/profile">My profile</Link>
           <Link href="/dashboard/messages">Messages{unread > 0 && ` (${unread})`}</Link>
           <a href="/">Vmitr website</a>
+          <Install />
           <form action={signOut}><button>Sign out</button></form>
         </div>
       </details>
