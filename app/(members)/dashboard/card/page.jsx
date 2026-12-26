@@ -3,15 +3,15 @@ import { Card, PageHead } from '@/components/app/Bits';
 import CopyButton from '@/components/app/CopyButton';
 import Form from '@/components/app/Form';
 import Qr from '@/components/app/Qr';
+import { siteUrl } from '@/lib/app/address';
 import { requireChapterMember } from '@/lib/app/auth';
 import { whatsappTo } from '@/lib/app/format';
-import { siteUrl } from '@/lib/app/people';
 
 export const metadata = { title: 'My contact card' };
 
 export default async function MyCard() {
   const me = await requireChapterMember();
-  const href = `${siteUrl()}/card/${me.invite_code}`;
+  const href = `${siteUrl}/card/${me.invite_code}`;
   return (
     <>
       <PageHead title="My contact card" />

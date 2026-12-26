@@ -2,20 +2,18 @@ import Link from 'next/link';
 import { removeLearning, saveLearning } from '../../actions/network';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { day, learningKinds, number, plural, today } from '@/lib/app/format';
 
 export const metadata = { title: 'Learning' };
 
 export default async function Learning() {
-  const me = await requireChapterMember();
-  const [rows, [sum]] = await Promise.all([sql`select * from learning where member_id = ${me.id} order by learned_on desc limit 200`, sql`select coalesce(sum(hours), 0)::int as half from learning where member_id = ${me.id} and learned_on > india_today() - 182`]);
+  const { rows, half } = await load('/learning');
   return (
     <>
       <PageHead title="Learning"><Link className="btn plain" href="/dashboard/training">Vmitr courses</Link></PageHead>
       <div className="grid">
-        <Card className="w4" title="Last 6 months"><p className="big">{number(sum.half)}</p><p className="quiet">{sum.half === 1 ? 'hour' : 'hours'} of learning</p></Card>
+        <Card className="w4" title="Last 6 months"><p className="big">{number(half)}</p><p className="quiet">{half === 1 ? 'hour' : 'hours'} of learning</p></Card>
         <Card className="w8" title="Add learning"><Form action={saveLearning} submit="Add" clear>
           <Field label="Name"><input name="title" required maxLength={200} placeholder="For example: a book’s title" /></Field>
           <Field label="Kind"><select name="kind">{Object.entries(learningKinds).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>

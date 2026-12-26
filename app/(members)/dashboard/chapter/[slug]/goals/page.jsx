@@ -1,17 +1,14 @@
 import { removeGoal, saveGoal } from '../../../../actions/plan';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { addDays, day, goalKinds, number, today } from '@/lib/app/format';
-import { goalsFor } from '@/lib/app/goals';
 
 export const metadata = { title: 'Goals' };
 
 export default async function Goals({ params }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug, 'growth');
-  const [goals, people] = await Promise.all([goalsFor(chapter.id), sql`select id, name from members where chapter_id = ${chapter.id} and status = 'active' order by name`]);
+  const { goals, people } = await load(at`/chapters/${slug}/goals`);
   const hidden = <input type="hidden" name="chapter" value={slug} />;
   return (
     <>

@@ -6,8 +6,8 @@ import { Field } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import Form from '@/components/app/Form';
 import { Install } from '@/components/Pwa';
+import { connected } from '@/lib/app/api';
 import { currentMember } from '@/lib/app/auth';
-import { connected } from '@/lib/app/db';
 import { memberLogin } from '@/lib/site';
 
 export const metadata = { title: 'Sign in' };

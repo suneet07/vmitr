@@ -1,10 +1,4 @@
-import { requireChapterMember } from '@/lib/app/auth';
-import { excel } from '@/lib/app/excel';
-import { today } from '@/lib/app/format';
-import { weekByWeek } from '@/lib/app/history';
+import { forward } from '@/lib/app/api';
 
-export async function GET() {
-  const me = await requireChapterMember();
-  const { columns, rows } = await weekByWeek(me.id, 104);
-  return excel(`my-activity-${today()}`, columns, rows);
-}
+/* The member's activity as an Excel file */
+export const GET = () => forward('/history/download');

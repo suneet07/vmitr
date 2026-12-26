@@ -2,8 +2,8 @@ import { requestChange, saveProfile } from '../../actions/member';
 import { Card, Face, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
 import Picture from '@/components/app/Picture';
+import { load } from '@/lib/app/api';
 import { requireMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { day, phoneText } from '@/lib/app/format';
 
 export const metadata = { title: 'My profile' };
@@ -11,11 +11,7 @@ export const metadata = { title: 'My profile' };
 const words = { name: 'Name', company: 'Business name', category: 'Category' };
 
 export default async function Profile() {
-  const me = await requireMember();
-  const [categories, waiting] = await Promise.all([
-    sql`select id, name from categories where active order by name`,
-    sql`select r.field, coalesce(k.name, r.value) as value from change_requests r left join categories k on r.field = 'category' and k.id::text = r.value where r.member_id = ${me.id} and r.status = 'waiting'`,
-  ]);
+  const [me, { categories, waiting }] = await Promise.all([requireMember(), load('/me/options')]);
   return (
     <>
       <PageHead title="My profile" />

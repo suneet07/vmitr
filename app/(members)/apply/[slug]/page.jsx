@@ -1,12 +1,10 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { apply } from '../../actions/join';
 import { Field } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import Form from '@/components/app/Form';
-import { connected, sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { plural } from '@/lib/app/format';
-import { feeChoices, priceText } from '@/lib/app/money';
 
 export const metadata = { title: 'Apply to join' };
 
@@ -14,12 +12,7 @@ export const metadata = { title: 'Apply to join' };
 export default async function Apply({ params, searchParams }) {
   const { slug } = await params;
   const { by } = await searchParams;
-  const [chapter] = connected ? await sql`select * from chapters where slug = ${slug} and active` : [];
-  if (!chapter) notFound();
-  const [categories, fees] = await Promise.all([
-    sql`select k.id, k.name, exists (select from members where chapter_id = ${chapter.id} and category_id = k.id and status <> 'left') as taken from categories k where k.active order by k.name`,
-    feeChoices(chapter.id, 'joining').then(list => Promise.all(list.map(async fee => ({ ...fee, text: await priceText(fee.amount) })))),
-  ]);
+  const { chapter, categories, fees } = await load(at`/public/chapters/${slug}/applications`);
   return (
     <Door title={`Join Vmitr ${chapter.name}`}>
       <p className="quiet">The chapter looks at your application first. {fees.length ? 'You pay only after it is approved.' : 'Vmitr will tell you the fee before you pay anything.'}</p>

@@ -1,9 +1,7 @@
-import { notFound } from 'next/navigation';
 import { Face } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
-import { cardOf } from '@/lib/app/card';
-import { connected } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { phoneText, whatsappTo } from '@/lib/app/format';
 
 export const metadata = { title: 'Contact card' };
@@ -11,8 +9,7 @@ export const metadata = { title: 'Contact card' };
 /* Public, but only for members who turned their card on */
 export default async function ContactCard({ params }) {
   const { code } = await params;
-  const person = connected ? await cardOf(code) : null;
-  if (!person) notFound();
+  const person = await load(at`/cards/${code}`);
   return (
     <Door title={person.name}>
       <div className="facts">

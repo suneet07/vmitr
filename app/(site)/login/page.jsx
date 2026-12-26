@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import Button from '@/components/Button';
 import Go from '@/components/Go';
 import Light from '@/components/Light';
-import { connected } from '@/lib/app/db';
+import { connected } from '@/lib/app/api';
 import { memberLogin } from '@/lib/site';
 
 export const metadata = {
@@ -19,7 +19,7 @@ const perks = [
   { icon: ShieldCheck, text: 'Secure two-factor authentication' },
 ];
 
-/* Opens the new member area once its database is connected. Until then, members sign in on the existing Vmitr system. */
+/* Opens the new member area once its backend is connected. Until then, members sign in on the existing Vmitr system. */
 export default async function Login() {
   await connection();
   if (connected) redirect('/sign-in');

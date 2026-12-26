@@ -1,29 +1,16 @@
-import { notFound } from 'next/navigation';
 import { deleteEntry, saveBusiness } from '../../../actions/member';
 import { Card, Field, PageHead } from '@/components/app/Bits';
 import Delete from '@/components/app/Delete';
 import Form from '@/components/app/Form';
 import GiverField from '@/components/app/GiverField';
-import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
-import { colleagues, openEntry, personOption } from '@/lib/app/entries';
+import { load } from '@/lib/app/api';
 import { businessKind, today } from '@/lib/app/format';
-import { isId } from '@/lib/app/forms';
+import { personOption } from '@/lib/app/people';
 
 export const metadata = { title: 'Record business' };
 
 export default async function AddBusiness({ searchParams }) {
-  const me = await requireChapterMember();
-  const { id, referral } = await searchParams;
-  const entry = await openEntry('business', 'member_id', me, id);
-  const linked = entry?.referral_id ?? (isId(referral) ? referral : null);
-  const [source] = linked ? await sql`
-    select r.id, r.contact_name, m.name as giver, exists (select from business where referral_id = r.id) as earlier
-    from referrals r join members m on m.id = r.giver_id where r.id = ${linked} and r.receiver_id = ${me.id}` : [];
-  if (linked && !source) notFound();
-  const people = await colleagues(me);
-  /* An entry may thank someone who has left the chapter since */
-  if (entry?.giver_id && !people.some(person => person.id === entry.giver_id)) people.push(...await sql`select id, name, company from members where id = ${entry.giver_id}`);
+  const { entry, source, people } = await load('/business/form', await searchParams);
   return (
     <div className="narrow">
       <PageHead title={entry ? 'Change the entry' : 'Record business'} />

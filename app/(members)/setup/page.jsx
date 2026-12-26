@@ -1,18 +1,17 @@
-import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { setUp } from '../actions/account';
 import { Field } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import Form from '@/components/app/Form';
 import NewPassword from '@/components/app/NewPassword';
-import { connected, sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 
 export const metadata = { title: 'Set up Vmitr' };
 
 /* Only there until the first admin exists */
 export default async function Setup() {
   await connection();
-  if (!connected || !process.env.SETUP_CODE || (await sql`select from members where is_admin and auth_id is not null limit 1`).length) notFound();
+  await load('/auth/setup');
   return (
     <Door title="Set up Vmitr">
       <p className="quiet">This creates the first admin. The page closes once that is done.</p>

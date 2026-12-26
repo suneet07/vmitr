@@ -1,27 +1,20 @@
-import { notFound } from 'next/navigation';
-import { cache } from 'react';
 import { Face } from '@/components/app/Bits';
-import { connected, sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { day, plural, time, weekdays } from '@/lib/app/format';
 
 export const dynamic = 'force-dynamic';
 
-const find = cache(async slug => (connected ? (await sql`select c.*, (select count(*)::int from members where chapter_id = c.id and status = 'active') as size from chapters c where slug = ${slug} and active`)[0] : null));
+const find = slug => load(at`/public/chapters/${slug}`);
 
 export async function generateMetadata({ params }) {
-  const chapter = await find((await params).slug);
-  return chapter ? { title: `Vmitr ${chapter.name}`, description: `Meet the ${chapter.name} chapter of Vmitr.`, robots: { index: true, follow: true } } : {};
+  const { chapter } = await find((await params).slug);
+  return { title: `Vmitr ${chapter.name}`, description: `Meet the ${chapter.name} chapter of Vmitr.`, robots: { index: true, follow: true } };
 }
 
 /* A chapter's public page. Only members who made their contact card public are named. */
 export default async function PublicChapter({ params }) {
   const { slug } = await params;
-  const chapter = await find(slug);
-  if (!chapter) notFound();
-  const [people, news] = await Promise.all([
-    sql`select m.id, m.name, m.company, m.photo_id, m.invite_code, k.name as category from members m left join categories k on k.id = m.category_id where m.chapter_id = ${chapter.id} and m.status = 'active' and m.card_public order by m.name`,
-    sql`select * from news where is_public and (chapter_id = ${chapter.id} or chapter_id is null) order by published_on desc, title limit 6`,
-  ]);
+  const { chapter, people, news } = await find(slug);
   return (
     <>
       <header className="bar public"><a className="brand" href="/"><img src="/img/logo.png" alt="Vmitr" width="85" height="46" /></a><a className="btn plain small" href={`/apply/${slug}`}>Apply to join</a></header>

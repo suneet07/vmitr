@@ -2,17 +2,15 @@ import { deleteEntry, saveReferral } from '../../../actions/member';
 import { Card, Field, PageHead } from '@/components/app/Bits';
 import Delete from '@/components/app/Delete';
 import Form from '@/components/app/Form';
-import { requireChapterMember } from '@/lib/app/auth';
-import { colleagues, openEntry, personOption } from '@/lib/app/entries';
+import { at, load } from '@/lib/app/api';
 import { heat } from '@/lib/app/format';
+import { personOption } from '@/lib/app/people';
 
 export const metadata = { title: 'Give a referral' };
 
 export default async function AddReferral({ searchParams }) {
-  const me = await requireChapterMember();
   const { id, to } = await searchParams;
-  const entry = await openEntry('referrals', 'giver_id', me, id);
-  const people = await colleagues(me);
+  const [entry, people] = await Promise.all([id ? load(at`/referrals/${id}`) : null, load('/members/colleagues')]);
   return (
     <div className="narrow">
       <PageHead title={entry ? 'Change the referral' : 'Give a referral'} />

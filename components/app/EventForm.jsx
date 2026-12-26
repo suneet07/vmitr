@@ -1,10 +1,8 @@
 import { saveEvent } from '@/app/(members)/actions/office';
-import { sql } from '@/lib/app/db';
 import { Field } from './Bits';
 import Form from './Form';
 
-export default async function EventForm({ event }) {
-  const chapters = await sql`select id, name from chapters where active order by name`;
+export default function EventForm({ event, chapters }) {
   return (
     <Form action={saveEvent} submit={event ? 'Save' : 'Add the event'} clear={!event}>
       {event && <input type="hidden" name="id" value={event.id} />}

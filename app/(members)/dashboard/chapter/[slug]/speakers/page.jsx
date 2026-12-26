@@ -1,22 +1,15 @@
 import { saveSpeaker } from '../../../../actions/plan';
 import { Card, Empty, Field, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { day, longDay } from '@/lib/app/format';
-import { planMeetings } from '@/lib/app/meetings';
 
 export const metadata = { title: 'Speakers' };
 const answers = { asked: ['waiting', 'Waiting for an answer'], confirmed: ['won', 'Confirmed'], declined: ['late', 'Cannot come'] };
 
 export default async function Speakers({ params }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug, 'growth');
-  await planMeetings(chapter.id);
-  const [meetings, people] = await Promise.all([
-    sql`select m.id, m.held_on, s.member_id, s.topic, s.status from meetings m left join speakers s on s.meeting_id = m.id where m.chapter_id = ${chapter.id} and m.status = 'planned' and m.held_on >= india_today() order by m.held_on`,
-    sql`select p.id, p.name, (select max(m.held_on) from speakers s join meetings m on m.id = s.meeting_id where s.member_id = p.id and m.status = 'submitted') as last from members p where p.chapter_id = ${chapter.id} and p.status = 'active' order by last nulls first, p.name`,
-  ]);
+  const { meetings, people } = await load(at`/chapters/${slug}/speakers`);
   return (
     <>
       <PageHead title="Speakers" />

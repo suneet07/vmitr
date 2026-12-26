@@ -2,17 +2,16 @@ import { deleteEntry, saveOneToOne } from '../../../actions/member';
 import { Card, Field, PageHead } from '@/components/app/Bits';
 import Delete from '@/components/app/Delete';
 import Form from '@/components/app/Form';
-import { requireChapterMember } from '@/lib/app/auth';
-import { colleagues, openEntry, personOption } from '@/lib/app/entries';
+import { at, load } from '@/lib/app/api';
+import { requireMember } from '@/lib/app/auth';
 import { today } from '@/lib/app/format';
+import { personOption } from '@/lib/app/people';
 
 export const metadata = { title: 'Record a one-to-one' };
 
 export default async function AddOneToOne({ searchParams }) {
-  const me = await requireChapterMember();
   const { id, with: other } = await searchParams;
-  const entry = await openEntry('one_to_ones', 'member_id', me, id);
-  const people = await colleagues(me);
+  const [me, entry, people] = await Promise.all([requireMember(), id ? load(at`/one-to-ones/${id}`) : null, load('/members/colleagues')]);
   return (
     <div className="narrow">
       <PageHead title={entry ? 'Change the one-to-one' : 'Record a one-to-one'} />

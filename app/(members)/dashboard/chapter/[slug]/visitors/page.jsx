@@ -3,25 +3,17 @@ import { AutoSave } from '@/components/app/Auto';
 import { Card, Empty, Field, PageHead, Reach, Tabs, Tag } from '@/components/app/Bits';
 import CopyButton from '@/components/app/CopyButton';
 import Form from '@/components/app/Form';
-import { holds, requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { siteUrl } from '@/lib/app/address';
+import { at, load } from '@/lib/app/api';
+import { holds, requireMember } from '@/lib/app/auth';
 import { day, longDay, time, visitorStatus } from '@/lib/app/format';
-import { planMeetings } from '@/lib/app/meetings';
-import { siteUrl } from '@/lib/app/people';
 
 export const metadata = { title: 'Chapter visitors' };
 
 export default async function ChapterVisitors({ params, searchParams }) {
   const { slug } = await params;
-  const { me, chapter } = await requireLeader(slug);
-  const { stage } = await searchParams;
-  const only = stage in visitorStatus ? stage : null;
-  await planMeetings(chapter.id);
-  const [counts, rows, meetings, members] = await Promise.all([
-    sql`select status, count(*)::int as count from visitors where chapter_id = ${chapter.id} group by status`,
-    sql`select v.*, w.held_on, w.start_time, w.venue, m.name as host from visitors v join meetings w on w.id = v.meeting_id left join members m on m.id = v.invited_by where v.chapter_id = ${chapter.id} ${only ? sql`and v.status = ${only}` : sql``} order by w.held_on desc, v.name limit 300`,
-    sql`select id, held_on from meetings where chapter_id = ${chapter.id} and status = 'planned' order by held_on desc limit 8`,
-    sql`select id, name from members where chapter_id = ${chapter.id} and status = 'active' order by name`,
+  const [me, { chapter, stage: only, counts, rows, meetings, members }] = await Promise.all([
+    requireMember(), load(at`/chapters/${slug}/visitors`, { stage: (await searchParams).stage }),
   ]);
   const base = `/dashboard/chapter/${slug}/visitors`;
   const total = key => counts.find(row => row.status === key)?.count ?? 0;
@@ -29,7 +21,7 @@ export default async function ChapterVisitors({ params, searchParams }) {
   const reminder = row => (row.status === 'attended' ? `Hello ${row.name}, thank you for visiting the ${chapter.name} chapter of Vmitr. How did you find the meeting?` : row.status === 'missed' ? `Hello ${row.name}, we missed you at the Vmitr meeting. Would you like to come to the next one?` : `Hello ${row.name}, we look forward to seeing you at the Vmitr meeting on ${longDay(row.held_on)}, ${time(row.start_time)}, ${row.venue}. Please bring your visiting cards.`);
   return (
     <>
-      <PageHead title="Visitors"><CopyButton text={`${siteUrl()}/visit/${slug}`} label="Copy the booking link" /></PageHead>
+      <PageHead title="Visitors"><CopyButton text={`${siteUrl}/visit/${slug}`} label="Copy the booking link" /></PageHead>
       <Tabs items={[{ href: base, label: `All ${counts.reduce((sum, row) => sum + row.count, 0)}`, on: !only }, ...Object.entries(visitorStatus).map(([key, label]) => ({ href: `${base}?stage=${key}`, label: `${label} ${total(key)}`, on: only === key }))]} />
       <Card>
         {rows.length ? <ul className="list">{rows.map(row => (

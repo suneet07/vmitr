@@ -1,18 +1,15 @@
 import { removeFee, saveFee, saveSeller } from '../../../actions/rules';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireAdmin } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { day, plural, rupees, today } from '@/lib/app/format';
-import { settings } from '@/lib/app/settings';
 
 export const metadata = { title: 'Fees and GST' };
 
 const kinds = { joining: 'Joining', renewal: 'Renewal', late: 'Late renewal, added on top' };
 
 export default async function Fees() {
-  await requireAdmin();
-  const [rules, chapters, fees] = await Promise.all([settings(), sql`select id, name from chapters order by name`, sql`select f.*, c.name as chapter from fees f left join chapters c on c.id = f.chapter_id order by f.kind, c.name nulls first, f.years, f.starts_on desc`]);
+  const { rules, chapters, fees } = await load('/admin/fees');
   return (
     <>
       <PageHead title="Fees and GST" />

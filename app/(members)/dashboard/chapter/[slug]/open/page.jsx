@@ -1,18 +1,16 @@
 import { Card, Empty, PageHead } from '@/components/app/Bits';
 import CopyButton from '@/components/app/CopyButton';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { siteUrl } from '@/lib/app/address';
+import { at, load } from '@/lib/app/api';
 import { plural, whatsappTo } from '@/lib/app/format';
-import { siteUrl } from '@/lib/app/people';
 
 export const metadata = { title: 'Open categories' };
 
 export default async function Open({ params }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug, 'growth');
-  const rows = await sql`select k.name, k.family, (select string_agg(m.name, ', ') from members m where m.category_id = k.id and m.chapter_id = ${chapter.id} and m.status <> 'left') as people from categories k where k.active order by k.name`;
+  const { chapter, rows } = await load(at`/chapters/${slug}/open-categories`);
   const families = Object.values(Object.groupBy(rows, row => row.family || 'Other')).map(list => ({ name: list[0].family || 'Other', open: list.filter(row => !row.people), taken: list.filter(row => row.people) })).sort((a, b) => (a.name === 'Other') - (b.name === 'Other') || b.taken.length - a.taken.length);
-  const invite = category => `Our Vmitr chapter, ${chapter.name}, is looking for a member in this business: ${category}. Come and visit a meeting: ${siteUrl()}/visit/${slug}`;
+  const invite = category => `Our Vmitr chapter, ${chapter.name}, is looking for a member in this business: ${category}. Come and visit a meeting: ${siteUrl}/visit/${slug}`;
   return (
     <>
       <PageHead title="Open categories" />

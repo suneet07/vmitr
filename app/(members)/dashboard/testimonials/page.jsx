@@ -2,21 +2,15 @@ import Link from 'next/link';
 import { askTestimonial, removeTestimonial, showTestimonial, writeTestimonial } from '../../actions/network';
 import { Card, Empty, Field, PageHead, Tabs, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
-import { colleagues, personOption } from '@/lib/app/entries';
+import { load } from '@/lib/app/api';
+import { personOption } from '@/lib/app/people';
 
 export const metadata = { title: 'Testimonials' };
 
 export default async function Testimonials({ searchParams }) {
-  const me = await requireChapterMember();
   const { view, to } = await searchParams;
   const received = view === 'received';
-  const [people, rows, asked] = await Promise.all([
-    colleagues(me),
-    sql`select t.*, m.name, m.id as other from testimonials t join members m on m.id = ${received ? sql`t.from_id` : sql`t.to_id`} where ${received ? sql`t.to_id` : sql`t.from_id`} = ${me.id} and t.text <> '' order by t.created_at desc`,
-    sql`select t.id, m.id as other, m.name from testimonials t join members m on m.id = t.to_id where t.from_id = ${me.id} and t.text = '' and m.status = 'active'`,
-  ]);
+  const { people, rows, asked } = await load('/testimonials', { view });
   const pick = (label, value) => <Field label={label} wide><select name="member" required defaultValue={value ?? ''}><option value="">Choose a member</option>{people.map(personOption)}</select></Field>;
   return (
     <>

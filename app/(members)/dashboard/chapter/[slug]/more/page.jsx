@@ -2,19 +2,18 @@ import { Card, PageHead } from '@/components/app/Bits';
 import CopyButton from '@/components/app/CopyButton';
 import Qr from '@/components/app/Qr';
 import Tiles from '@/components/app/Tiles';
-import { holds, requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { siteUrl } from '@/lib/app/address';
+import { at, load } from '@/lib/app/api';
+import { holds, requireMember } from '@/lib/app/auth';
 import { morePages } from '@/lib/app/pages';
-import { siteUrl } from '@/lib/app/people';
 
 export const metadata = { title: 'More for the chapter' };
 
 export default async function ChapterMore({ params }) {
   const { slug } = await params;
-  const { me, chapter } = await requireLeader(slug);
+  const [me, { new_applications: waiting }] = await Promise.all([requireMember(), load(at`/chapters/${slug}`)]);
   const base = `/dashboard/chapter/${slug}`;
-  const [{ waiting }] = await sql`select count(*)::int as waiting from applications where chapter_id = ${chapter.id} and status = 'new'`;
-  const links = [['Visit a meeting', `${siteUrl()}/visit/${slug}`], ['Apply to join', `${siteUrl()}/apply/${slug}`], ['The chapter’s page', `${siteUrl()}/chapters/${slug}`]];
+  const links = [['Visit a meeting', `${siteUrl}/visit/${slug}`], ['Apply to join', `${siteUrl}/apply/${slug}`], ['The chapter’s page', `${siteUrl}/chapters/${slug}`]];
   return (
     <>
       <PageHead title="More" />

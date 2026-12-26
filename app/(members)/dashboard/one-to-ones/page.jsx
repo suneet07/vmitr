@@ -1,17 +1,14 @@
 import Link from 'next/link';
 import { Card, Empty, News, PageHead } from '@/components/app/Bits';
+import { load } from '@/lib/app/api';
 import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { day } from '@/lib/app/format';
 
 export const metadata = { title: 'One-to-ones' };
 
 export default async function OneToOnes({ searchParams }) {
-  const me = await requireChapterMember();
   const { done } = await searchParams;
-  const rows = await sql`
-    select o.*, m.name as other from one_to_ones o join members m on m.id = case when o.member_id = ${me.id} then o.other_id else o.member_id end
-    where o.member_id = ${me.id} or o.other_id = ${me.id} order by o.met_on desc limit 200`;
+  const [me, rows] = await Promise.all([requireChapterMember(), load('/one-to-ones')]);
   return (
     <>
       <PageHead title="One-to-ones"><Link className="btn" href="/dashboard/add/one-to-one">Record a one-to-one</Link></PageHead>

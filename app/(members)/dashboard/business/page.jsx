@@ -1,19 +1,15 @@
 import Link from 'next/link';
 import { Card, Empty, News, PageHead, Tabs, Tag } from '@/components/app/Bits';
-import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { businessKind, day, rupees } from '@/lib/app/format';
 
 export const metadata = { title: 'Business' };
 
 export default async function Business({ searchParams }) {
-  const me = await requireChapterMember();
   const { view, done } = await searchParams;
   const thanks = view === 'thanks';
   /* The member who gave the introduction sees the thanks, never the amount */
-  const rows = thanks
-    ? await sql`select b.id, b.kind, b.received_on, m.name as other from business b join members m on m.id = b.member_id where b.giver_id = ${me.id} order by b.received_on desc limit 200`
-    : await sql`select b.*, coalesce(m.name, b.giver_name) as other, r.contact_name from business b left join members m on m.id = b.giver_id left join referrals r on r.id = b.referral_id where b.member_id = ${me.id} order by b.received_on desc limit 200`;
+  const rows = await load('/business', { view });
   return (
     <>
       <PageHead title="Business"><Link className="btn" href="/dashboard/add/business">Record business</Link></PageHead>

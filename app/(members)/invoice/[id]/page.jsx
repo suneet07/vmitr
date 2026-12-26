@@ -1,18 +1,13 @@
-import { notFound } from 'next/navigation';
 import PrintButton from '@/components/app/PrintButton';
-import { currentMember } from '@/lib/app/auth';
-import { connected } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { day, money, paymentMethods } from '@/lib/app/format';
-import { isId } from '@/lib/app/forms';
-import { paymentFor } from '@/lib/app/money';
 
 export const metadata = { title: 'Invoice' };
 
 /* One page that prints well, or saves as a PDF from the print window. The numbers were fixed when the payment arrived. */
 export default async function Invoice({ params, searchParams }) {
   const { id } = await params;
-  const payment = connected && isId(id) ? await paymentFor(id, await currentMember(), (await searchParams).code) : null;
-  if (payment?.status !== 'paid') notFound();
+  const payment = await load(at`/payments/${id}/invoice`, { code: (await searchParams).code });
   const { seller, buyer, tax } = payment.invoice;
   const party = (title, who) => <div><p className="quiet">{title}</p><h2>{who.company || who.name}</h2>{who.company && <p>{who.name}</p>}{who.address && <p style={{ whiteSpace: 'pre-line' }}>{who.address}</p>}{who.email && <p>{who.email}</p>}{who.gstin && <p>GSTIN {who.gstin}</p>}</div>;
   return (

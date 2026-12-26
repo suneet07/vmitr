@@ -1,21 +1,14 @@
 import Link from 'next/link';
 import { Card, Empty, PageHead, Tag } from '@/components/app/Bits';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
-import { day, longDay, plural } from '@/lib/app/format';
-import { planMeetings } from '@/lib/app/meetings';
+import { at, load } from '@/lib/app/api';
+import { day, longDay, plural, today } from '@/lib/app/format';
 
 export const metadata = { title: 'Chapter meetings' };
 
 export default async function ChapterMeetings({ params }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug);
-  await planMeetings(chapter.id);
-  const rows = await sql`
-    select m.*, (select count(*)::int from visitors where meeting_id = m.id and status not in ('missed')) as guests,
-      (select count(*)::int from attendance where meeting_id = m.id) as marked, (select count(*)::int from attendance where meeting_id = m.id and mark in ('present', 'late', 'substitute')) as came
-    from meetings m where chapter_id = ${chapter.id} order by held_on desc limit 60`;
-  const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const { rows } = await load(at`/chapters/${slug}/meetings`);
+  const now = today();
   const groups = [['Coming up', rows.filter(row => row.held_on >= now && row.status !== 'submitted').reverse()], ['Earlier', rows.filter(row => row.held_on < now || row.status === 'submitted')]];
   return (
     <>

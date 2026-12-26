@@ -1,9 +1,8 @@
 import { number } from '@/lib/app/format';
-import { bestStep } from '@/lib/app/score';
 
 /* The participation score, part by part, and what would raise it most */
 export default function Score({ row }) {
-  const next = bestStep(row);
+  const { next } = row;
   return (
     <>
       <p className="big">{row.score}<small> of 100</small></p>

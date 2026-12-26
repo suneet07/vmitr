@@ -1,15 +1,13 @@
 import { saveCategory } from '../../../actions/admin';
 import { Card, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireAdmin } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { plural } from '@/lib/app/format';
 
 export const metadata = { title: 'Categories' };
 
 export default async function Categories() {
-  await requireAdmin();
-  const rows = await sql`select k.*, (select count(*)::int from members where category_id = k.id and status <> 'left') as members from categories k order by k.active desc, k.name`;
+  const rows = await load('/admin/categories');
   return (
     <>
       <PageHead title="Business categories" />

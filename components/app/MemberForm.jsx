@@ -1,12 +1,10 @@
 import { saveMember } from '@/app/(members)/actions/admin';
-import { sql } from '@/lib/app/db';
 import { jobNames, jobWork, phoneText, today } from '@/lib/app/format';
 import { Field } from './Bits';
 import Form from './Form';
 
-/* Adding and editing a member use the same form */
-export default async function MemberForm({ member }) {
-  const [chapters, categories] = await Promise.all([sql`select id, name from chapters where active or id = ${member?.chapter_id ?? null} order by name`, sql`select id, name from categories where active or id = ${member?.category_id ?? null} order by name`]);
+/* Adding and editing a member use the same form. `options` holds the chapters and categories to choose from. */
+export default function MemberForm({ member, options: { chapters, categories } }) {
   return (
     <Form action={saveMember} submit={member ? 'Save changes' : 'Add the member'}>
       {member && <input type="hidden" name="id" value={member.id} />}

@@ -1,20 +1,14 @@
 import { startMentoring, stopMentoring } from '../../../../actions/plan';
 import { Card, Empty, Field, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { day } from '@/lib/app/format';
-import { weeks } from '@/lib/app/mentoring';
 
 export const metadata = { title: 'Mentoring' };
 
 export default async function Mentoring({ params }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug, 'joining');
-  const [rows, people] = await Promise.all([
-    sql`select g.*, a.name as mentee, b.name as mentor, least(8, 1 + (india_today() - g.started_on) / 7) as week from mentoring g join members a on a.id = g.mentee_id join members b on b.id = g.mentor_id where g.chapter_id = ${chapter.id} and a.status = 'active' order by g.started_on desc`,
-    sql`select m.id, m.name, m.joined_on > india_today() - 120 as fresh, exists (select from mentoring where mentee_id = m.id) as paired from members m where m.chapter_id = ${chapter.id} and m.status = 'active' order by m.joined_on desc, m.name`,
-  ]);
+  const { rows, people, weeks } = await load(at`/chapters/${slug}/mentoring`);
   const hidden = <input type="hidden" name="chapter" value={slug} />;
   return (
     <>

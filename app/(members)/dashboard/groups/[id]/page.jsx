@@ -1,24 +1,15 @@
-import { notFound } from 'next/navigation';
 import { joinGroup, manageGroup, removePost, saveGroup, writePost } from '../../../actions/network';
 import { Card, Empty, Face, Field, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import { at, load } from '@/lib/app/api';
 import { requireMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { moment } from '@/lib/app/format';
-import { isId } from '@/lib/app/forms';
 
 export const metadata = { title: 'Group' };
 
 export default async function Group({ params }) {
-  const me = await requireMember();
   const { id } = await params;
-  const [group] = isId(id) ? await sql`select g.*, x.state, coalesce(x.is_owner, false) as mine from groups g left join group_members x on x.group_id = g.id and x.member_id = ${me.id} where g.id = ${id}` : [];
-  if (!group || !(group.state === 'in' || me.is_admin)) notFound();
-  const [posts, people, others] = await Promise.all([
-    sql`select p.*, m.name, m.photo_id from posts p join members m on m.id = p.member_id where p.group_id = ${id} order by p.at desc limit 100`,
-    sql`select m.id, m.name, x.state, x.is_owner from group_members x join members m on m.id = x.member_id where x.group_id = ${id} and m.status = 'active' order by x.is_owner desc, x.state, m.name`,
-    group.mine ? sql`select m.id, m.name, c.name as chapter from members m left join chapters c on c.id = m.chapter_id where m.status = 'active' and not exists (select from group_members where group_id = ${id} and member_id = m.id) order by m.name` : [],
-  ]);
+  const [me, { group, posts, people, others }] = await Promise.all([requireMember(), load(at`/groups/${id}`)]);
   const hidden = <input type="hidden" name="id" value={id} />;
   const step = (person, value, label) => <Form action={manageGroup} className="buttons" submit={label} tone="plain small" quiet>{hidden}<input type="hidden" name="member" value={person.id} /><input type="hidden" name="step" value={value} /></Form>;
   return (

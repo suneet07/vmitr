@@ -1,21 +1,15 @@
-import { notFound } from 'next/navigation';
 import { sendMessage } from '../../../actions/network';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import { at, load } from '@/lib/app/api';
 import { requireMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { moment } from '@/lib/app/format';
-import { isId } from '@/lib/app/forms';
 
 export const metadata = { title: 'Message' };
 
 export default async function Talk({ params }) {
-  const me = await requireMember();
   const { id } = await params;
-  const [other] = isId(id) && id !== me.id ? await sql`select id, name, status from members where id = ${id}` : [];
-  if (!other) notFound();
-  await sql`update messages set read_at = now() where from_id = ${id} and to_id = ${me.id} and read_at is null`;
-  const rows = await sql`select * from messages where (from_id = ${me.id} and to_id = ${id}) or (from_id = ${id} and to_id = ${me.id}) order by at desc limit 200`;
+  const [me, { other, rows }] = await Promise.all([requireMember(), load(at`/messages/${id}`)]);
   return (
     <>
       <PageHead title={other.name} />

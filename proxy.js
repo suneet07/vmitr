@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 
-/* Renews the sign-in cookies before a member page loads. Who may see what is checked on every page and action, in lib/app/auth.js. */
+/* Renews the sign-in cookies before a member page loads. Who may see what is checked by the backend, on every request. */
 export async function proxy(request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -22,4 +22,4 @@ export async function proxy(request) {
   return response;
 }
 
-export const config = { matcher: ['/dashboard/:path*', '/sign-in'] };
+export const config = { matcher: ['/dashboard/:path*', '/sign-in', '/invoice/:path*'] };

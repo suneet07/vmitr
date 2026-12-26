@@ -1,6 +1,6 @@
 # Vmitr website and member area
 
-The full Vmitr website and the private member area (`/dashboard`), built with React on Next.js 16. Animations use GSAP and Lenis.
+The full Vmitr website and the private member area (`/dashboard`), built with React on Next.js 16. The backend is an Express app in `backend/`. Animations use GSAP and Lenis.
 
 Live preview: https://vmitr.vercel.app
 
@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-The website runs without any settings. The member area needs a database: see [Try it on your computer](#try-it-on-your-computer). Until one is connected, `/login` points members to the existing system.
+The website runs without any settings. The member area needs the backend and a database: see [Try it on your computer](#try-it-on-your-computer). Until one is connected, `/login` points members to the existing system.
 
 ## Publish it
 
@@ -41,9 +41,11 @@ Other old addresses, such as `/about.html`, already redirect to the new pages. T
 
 - `app/(site)/`: the public website, one folder per page, plus `globals.css` with the brand colours at the top
 - `app/(members)/`: the member area, sign-in, visitor booking and privacy notice, plus `members.css` with the dashboard colours at the top
-- `components/app/` and `lib/app/`: the parts and rules of the member area
-- `db/migrations/`: the database, as numbered SQL files
-- `compose.yaml`, `Dockerfile` and `docker/`: only for trying it on your own computer
+- `components/app/`: the parts of the member area
+- `lib/app/api.js`: the only way the website gets or changes data: it calls the backend
+- `backend/`: everything behind the screens, see [The backend](#the-backend)
+- `shared/`: wording and formats that the website and the backend both use, such as dates, rupees and the names of jobs
+- `compose.yaml`, both `Dockerfile`s and `docker/`: only for trying it on your own computer
 - `components/`: the parts the pages are made of
 - `data/`: the text for services, chapters (`plans.jsx`), team and member quotes. Most wording changes happen here.
 - `lib/site.js`: phone number, WhatsApp number, email, address, map pin, member login link and the agency link in the footer
@@ -67,7 +69,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), noth
 docker compose up --build
 ```
 
-The first start takes several minutes. When it says "Vmitr is ready", open http://localhost:3000/sign-in. The password for everyone is `vmitr-test-2026`:
+The first start takes several minutes. When the website says "Ready", open http://localhost:3000/sign-in. The password for everyone is `vmitr-test-2026`:
 
 | Sign in as | To see it as |
 | --- | --- |
@@ -91,13 +93,15 @@ Everything stays on your computer. Do not put real members in it: the passwords 
 
 ### Connect the live site
 
-1. In the Vercel project, open Storage and add **Supabase**, in the Mumbai region. Vercel fills in the database settings by itself.
-2. In Settings, Environment Variables, add `SETUP_CODE` and `CRON_SECRET`, each a long random code of your choice, for Production.
-3. Deploy again. The build creates the tables.
+The website and the backend are two apps, so they are hosted as two projects from this one repository. This has not been done yet; try it with a test project first.
+
+1. Create a Supabase project in the Mumbai region.
+2. Host the backend: any host that runs Node.js 22 works, and so does a second Vercel project with `backend` as its Root Directory. Keep "Include source files outside of the Root Directory" on, because the backend uses `shared/`. Give it the settings in `backend/.env.example`, with long random codes for `SETUP_CODE` and `CRON_SECRET`. Set the build command to `node scripts/migrate.mjs`, which creates the tables on the live site; elsewhere run it with `--now`.
+3. In the website's project, add the settings in `.env.example`, with the backend's address as `API_URL`, and deploy again.
 4. Open `/setup`, enter the code and create the first admin. The page then closes for good, and `SETUP_CODE` can be removed.
 5. In Admin, add the chapters and members. Under More, Fees and GST, set the prices and the details for invoices. Without a price, an approved applicant joins without paying.
 
-Switch these on when you have the accounts (names in `.env.example`):
+Switch these on when you have the accounts (names in `backend/.env.example`):
 
 - **Emails**, with Resend. Without it, admins send links by WhatsApp and every email is only written to the log.
 - **Online payments**, with Razorpay. Without it, admins record payments by hand. Try it with Razorpay's own test keys first.
@@ -113,20 +117,75 @@ Without internet, the website's pages still open. Member, chapter and admin page
 
 ### Work on the code
 
-Copy `.env.example` to `.env.local`, fill it in from a test Supabase project, then run `npm run migrate`, `npm run seed` and `npm run dev`. Never point the seed at the live database; it refuses to run where members already exist.
+You need Node.js 22 and a test Supabase project. Fill in the settings of both apps, then start each in its own terminal:
 
-To change the database, add a new numbered file to `db/migrations`; never edit one that has already run. The live build runs new files once. Previews never change the database.
+```
+cd backend
+cp .env.example .env          # fill it in
+npm ci
+npm run migrate               # creates the tables
+npm run seed                  # adds the made-up members
+npm run dev                   # http://localhost:4000
+
+cp .env.example .env.local    # in the main folder; fill it in
+npm ci
+npm run dev                   # http://localhost:3000
+```
+
+Never point the seed at the live database; it refuses to run where members already exist.
+
+To change the database, add a new numbered file to `backend/db/migrations`; never edit one that has already run.
+
+### The backend
+
+Every feature has its own folder in `backend/src/modules`, with the same files in each. For goals:
+
+| File | What it does |
+| --- | --- |
+| `goals.routes.js` | The addresses, and who may use them |
+| `goals.validation.js` | Checks and tidies what was sent |
+| `goals.controller.js` | Reads the request, calls the service, sends the answer |
+| `goals.service.js` | The rules of the feature |
+| `goals.model.js` | The database queries, and nothing else |
+
+A request goes through them in that order. Small features leave out files they do not need. Around them:
+
+- `src/server.js` starts the app, `src/app.js` puts it together, and `src/routes.js` lists all features with their addresses
+- `src/config/`: settings, the database and Supabase
+- `src/middleware/`: who is signed in, what they may do, checking input, and turning errors into answers
+- `src/utils/`: small helpers for dates, checks and Excel files
+- `db/migrations/`: the database, as numbered SQL files
+- `test/`: the tests
+
+To add a feature, copy the folder of a similar one and add it to `src/routes.js`.
+
+### Tests
+
+The backend's tests cover signing in, roles, payments, meetings, privacy and the admin's work. They use an empty database of their own, and never send an email or take money:
+
+```
+docker compose run --rm --build tests
+```
+
+A second check opens every page of the running website as an admin, a chapter head and a member. Start Vmitr with Docker, then in the main folder:
+
+```
+npm ci
+npm test
+```
 
 ### Rules worth knowing
 
-- Every page and action checks the person's role on the server (`lib/app/auth.js`).
-- The amount of a business entry is visible only to the member who entered it. Group totals show only once three members have entered business (`lib/app/stats.js`).
+The files named here are in `backend/`.
+
+- The backend checks the person's role on every request (`src/middleware/auth.js`). The website only hides what a person cannot use.
+- The amount of a business entry is visible only to the member who entered it. Group totals show only once three members have entered business (`src/modules/stats`).
 - Submitting a weekly meeting closes the chapter's entries up to that date. The chapter head can unlock the latest one.
 - One member per category in a chapter; an admin can allow an exception per member.
 - The participation score, the parts of a meeting and the words of every automatic email are set by an admin, not in the code.
 - GST is added only once both a GSTIN and a rate are entered. An invoice keeps the details it was made with. An accountant should check the first ones.
-- A payment counts only after Razorpay confirms it to the server (`lib/app/razorpay.js`), never on the browser's word alone.
-- Each automatic email has a key, so running the daily reminders twice sends nothing twice (`lib/app/daily.js`).
+- A payment counts only after Razorpay confirms it to the server (`src/modules/payments`), never on the browser's word alone.
+- Each automatic email has a key, so running the daily reminders twice sends nothing twice (`src/modules/reminders`).
 - A member's contact card and name on the public chapter page appear only after they switch the card on.
 - To answer a data deletion request, remove the member, then use "Erase personal details". If details ever leak, tell the people affected and the Data Protection Board of India. A lawyer should check the privacy notice (`app/(members)/privacy`) before launch.
 

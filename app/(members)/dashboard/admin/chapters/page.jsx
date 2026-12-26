@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import { Card, Empty, News, PageHead, Tag } from '@/components/app/Bits';
-import { requireAdmin } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { plural, time, weekdays } from '@/lib/app/format';
 
 export const metadata = { title: 'Manage chapters' };
 
 export default async function Chapters({ searchParams }) {
-  await requireAdmin();
-  const rows = await sql`select c.*, (select count(*)::int from members where chapter_id = c.id and status = 'active') as members from chapters c order by c.active desc, c.name`;
+  const rows = await load('/admin/chapters');
   return (
     <>
       <PageHead title="Chapters"><Link className="btn" href="/dashboard/admin/chapters/new">Create a chapter</Link></PageHead>

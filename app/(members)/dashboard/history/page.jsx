@@ -3,17 +3,13 @@ import PrintButton from '@/components/app/PrintButton';
 import Score from '@/components/app/Score';
 import Sheet from '@/components/app/Sheet';
 import { Bars } from '@/components/app/Charts';
-import { requireChapterMember } from '@/lib/app/auth';
-import { goalsFor } from '@/lib/app/goals';
+import { load } from '@/lib/app/api';
 import { day, goalKinds, number } from '@/lib/app/format';
-import { weekByWeek } from '@/lib/app/history';
-import { scores } from '@/lib/app/score';
 
 export const metadata = { title: 'My activity' };
 
 export default async function History() {
-  const me = await requireChapterMember();
-  const [report, [score], goals] = await Promise.all([weekByWeek(me.id, 26), scores({ member: me.id }), goalsFor(me.chapter_id, me.id)]);
+  const { report, score, goals } = await load('/history');
   return (
     <>
       <PageHead title="My activity"><PrintButton /><a className="btn" href="/dashboard/history/download">Download for Excel</a></PageHead>

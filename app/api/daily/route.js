@@ -1,13 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
-import { runDaily } from '@/lib/app/daily';
-import { connected } from '@/lib/app/db';
+import { relay } from '@/lib/app/api';
 
 export const maxDuration = 300;
 
-/* Vercel calls this every morning (see vercel.json) and proves it with CRON_SECRET */
-export async function GET(request) {
-  const wanted = Buffer.from(`Bearer ${process.env.CRON_SECRET}`);
-  const given = Buffer.from(request.headers.get('authorization') ?? '');
-  if (!process.env.CRON_SECRET || given.length !== wanted.length || !timingSafeEqual(given, wanted)) return new Response(null, { status: 401 });
-  return Response.json({ written: connected ? await runDaily() : 0 });
-}
+/* Vercel calls this every morning (see vercel.json) with CRON_SECRET, which the backend checks */
+export const GET = request => relay(request, '/daily', ['authorization']);

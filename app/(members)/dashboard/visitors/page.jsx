@@ -2,22 +2,16 @@ import { inviteVisitor } from '../../actions/member';
 import { Card, Empty, Field, PageHead, Tag } from '@/components/app/Bits';
 import CopyButton from '@/components/app/CopyButton';
 import Form from '@/components/app/Form';
+import { siteUrl } from '@/lib/app/address';
+import { load } from '@/lib/app/api';
 import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { day, longDay, visitorStatus, whatsappTo } from '@/lib/app/format';
-import { planMeetings } from '@/lib/app/meetings';
-import { siteUrl } from '@/lib/app/people';
 
 export const metadata = { title: 'Visitors' };
 
 export default async function Visitors() {
-  const me = await requireChapterMember();
-  await planMeetings(me.chapter_id);
-  const [meetings, rows] = await Promise.all([
-    sql`select id, held_on from meetings where chapter_id = ${me.chapter_id} and status = 'planned' and held_on >= india_today() order by held_on`,
-    sql`select v.id, v.name, v.company, v.status, m.held_on from visitors v join meetings m on m.id = v.meeting_id where v.invited_by = ${me.id} order by m.held_on desc, v.name limit 200`,
-  ]);
-  const href = `${siteUrl()}/visit/${me.chapter_slug}?by=${me.invite_code}`;
+  const [me, { meetings, rows }] = await Promise.all([requireChapterMember(), load('/visitors')]);
+  const href = `${siteUrl}/visit/${me.chapter_slug}?by=${me.invite_code}`;
   return (
     <>
       <PageHead title="Visitors" />

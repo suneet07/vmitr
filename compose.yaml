@@ -2,17 +2,36 @@
 # Nothing here is shared with the internet, and no real money or email is sent. README.md explains it, under "Try it on your computer".
 name: vmitr
 services:
-  website:
+  website: # Next.js, the screens
     build: .
     ports: ["127.0.0.1:3000:3000"]
+    depends_on: { backend: { condition: service_healthy } }
+    environment:
+      API_URL: http://backend:4000
+      SITE_URL: http://localhost:3000
+
+  backend: # Express, everything behind the screens
+    build: &backend { context: ., dockerfile: backend/Dockerfile }
+    ports: ["127.0.0.1:4000:4000"]
     depends_on: { database: { condition: service_healthy }, sign-in: { condition: service_started } }
     environment:
       POSTGRES_URL: postgresql://postgres:vmitr-local@database:5432/postgres
+      SUPABASE_URL: http://127.0.0.1:9999
+      SUPABASE_PUBLISHABLE_KEY: local
       AUTH_URL: http://sign-in:9999
       AUTH_SECRET: &secret vmitr-local-secret-only-for-this-computer
       SITE_URL: http://localhost:3000
       PAYMENT_TEST_MODE: "1"
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    healthcheck: { test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health"], interval: 2s, retries: 90 }
+
+  tests: # Only runs when asked: docker compose run --rm --build tests
+    build: *backend
+    profiles: [tests]
+    command: npm test
+    depends_on: { database: { condition: service_healthy } }
+    environment:
+      TEST_POSTGRES_URL: postgresql://postgres:vmitr-local@database:5432/postgres
 
   sign-in:
     image: supabase/gotrue:v2.200.0

@@ -1,12 +1,10 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { bookVisit } from '../../actions/visit';
 import { Field } from '@/components/app/Bits';
 import Door from '@/components/app/Door';
 import Form from '@/components/app/Form';
-import { connected, sql } from '@/lib/app/db';
+import { at, load } from '@/lib/app/api';
 import { longDay, time } from '@/lib/app/format';
-import { planMeetings } from '@/lib/app/meetings';
 
 export const metadata = { title: 'Visit a meeting' };
 
@@ -14,10 +12,7 @@ export const metadata = { title: 'Visit a meeting' };
 export default async function Visit({ params, searchParams }) {
   const { slug } = await params;
   const { by, invite } = await searchParams;
-  const [chapter] = connected ? await sql`select * from chapters where slug = ${slug} and active` : [];
-  if (!chapter) notFound();
-  await planMeetings(chapter.id);
-  const meetings = await sql`select id, held_on, start_time from meetings where chapter_id = ${chapter.id} and status = 'planned' and held_on >= india_today() order by held_on limit 5`;
+  const { chapter, meetings } = await load(at`/public/chapters/${slug}/visits`);
   return (
     <Door title={`Visit Vmitr ${chapter.name}`}>
       <p className="quiet">Meet local business owners over one meeting. {chapter.map_link ? <a className="text-link" href={chapter.map_link} target="_blank" rel="noopener">{chapter.venue}</a> : chapter.venue}</p>

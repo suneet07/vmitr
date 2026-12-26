@@ -2,20 +2,16 @@ import Link from 'next/link';
 import { moveReferral } from '../../actions/member';
 import { AutoSave } from '@/components/app/Auto';
 import { Card, Empty, News, PageHead, Reach, Tabs, Tag } from '@/components/app/Bits';
+import { load } from '@/lib/app/api';
 import { requireChapterMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { day, heat, phoneText, referralStatus } from '@/lib/app/format';
 
 export const metadata = { title: 'Referrals' };
 
 export default async function Referrals({ searchParams }) {
-  const me = await requireChapterMember();
   const { view, done } = await searchParams;
   const given = view === 'given';
-  const rows = await sql`
-    select r.*, m.name as other from referrals r join members m on m.id = ${given ? sql`r.receiver_id` : sql`r.giver_id`}
-    where ${given ? sql`r.giver_id` : sql`r.receiver_id`} = ${me.id}
-    order by ${given ? sql`` : sql`(r.status in ('new', 'no_reply')) desc,`} r.given_on desc, r.status_at desc limit 200`;
+  const [me, rows] = await Promise.all([requireChapterMember(), load('/referrals', { view })]);
   return (
     <>
       <PageHead title="Referrals"><Link className="btn" href="/dashboard/add/referral">Give a referral</Link></PageHead>

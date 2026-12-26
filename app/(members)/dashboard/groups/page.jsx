@@ -2,17 +2,14 @@ import Link from 'next/link';
 import { joinGroup, saveGroup } from '../../actions/network';
 import { Card, Empty, Field, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import { load } from '@/lib/app/api';
 import { requireMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
 import { plural } from '@/lib/app/format';
 
 export const metadata = { title: 'Groups' };
 
 export default async function Groups() {
-  const me = await requireMember();
-  const rows = await sql`
-    select g.*, x.state, (select count(*)::int from group_members where group_id = g.id and state = 'in') as people, (select max(at) from posts where group_id = g.id) as last
-    from groups g left join group_members x on x.group_id = g.id and x.member_id = ${me.id} order by (x.state = 'invited') desc nulls last, (x.state = 'in') desc nulls last, last desc nulls last, g.name`;
+  const [me, rows] = await Promise.all([requireMember(), load('/groups')]);
   return (
     <>
       <PageHead title="Groups" />

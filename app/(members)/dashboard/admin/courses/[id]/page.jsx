@@ -1,20 +1,14 @@
-import { notFound } from 'next/navigation';
 import { saveLesson } from '../../../../actions/office';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import CourseForm from '@/components/app/CourseForm';
 import Form from '@/components/app/Form';
-import { requireAdmin } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
-import { isId } from '@/lib/app/forms';
+import { at, load } from '@/lib/app/api';
 
 export const metadata = { title: 'Course' };
 
 export default async function EditCourse({ params }) {
-  await requireAdmin();
   const { id } = await params;
-  const [course] = isId(id) ? await sql`select * from courses where id = ${id}` : [];
-  if (!course) notFound();
-  const lessons = await sql`select * from lessons where course_id = ${id} order by position`;
+  const { course, lessons } = await load(at`/admin/courses/${id}`);
   const form = (lesson, index) => (
     <Form action={saveLesson} clear={!lesson}><input type="hidden" name="course" value={id} />{lesson && <input type="hidden" name="id" value={lesson.id} />}
       <Field label="Title"><input name="title" required maxLength={150} defaultValue={lesson?.title} /></Field>

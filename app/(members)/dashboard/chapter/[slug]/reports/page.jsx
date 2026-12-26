@@ -1,31 +1,22 @@
 import { Card, Empty, Field, PageHead, Tabs } from '@/components/app/Bits';
 import PrintButton from '@/components/app/PrintButton';
 import Sheet from '@/components/app/Sheet';
-import { requireLeader } from '@/lib/app/auth';
+import { at, load } from '@/lib/app/api';
 import { day } from '@/lib/app/format';
-import { isDate } from '@/lib/app/forms';
-import { reports } from '@/lib/app/reports';
-import { readPeriod } from '@/lib/app/stats';
 
 export const metadata = { title: 'Reports' };
 
 export default async function Reports({ params, searchParams }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug, 'meetings');
-  const query = await searchParams;
-  const kind = query.report in reports ? query.report : 'attendance';
-  const usual = readPeriod('half');
-  const range = { from: isDate(query.from) ? query.from : usual.from, to: isDate(query.to) ? query.to : usual.to };
-  const report = reports[kind];
-  const { columns, rows } = await report.run(chapter.id, range);
+  const { chapter, kinds, kind, range, title, note, undated, columns, rows } = await load(at`/chapters/${slug}/reports`, await searchParams);
   const dates = `from=${range.from}&to=${range.to}`;
   const base = `/dashboard/chapter/${slug}/reports`;
   return (
     <>
       <PageHead title="Reports">{rows.length > 0 && <><PrintButton /><a className="btn" href={`${base}/download?report=${kind}&${dates}`}>Download for Excel</a></>}</PageHead>
-      <Tabs items={Object.entries(reports).map(([key, { title }]) => ({ href: `${base}?report=${key}&${dates}`, label: title, on: key === kind }))} />
-      <Card title={`${report.title}, ${chapter.name}${report.undated ? '' : `, ${day(range.from)} to ${day(range.to)}`}`}>
-        {!report.undated && (
+      <Tabs items={kinds.map(report => ({ href: `${base}?report=${report.key}&${dates}`, label: report.title, on: report.key === kind }))} />
+      <Card title={`${title}, ${chapter.name}${undated ? '' : `, ${day(range.from)} to ${day(range.to)}`}`}>
+        {!undated && (
           <form className="filters" style={{ marginBottom: 20 }}>
             <input type="hidden" name="report" value={kind} />
             <Field label="From"><input type="date" name="from" defaultValue={range.from} /></Field><Field label="To"><input type="date" name="to" defaultValue={range.to} /></Field>
@@ -34,8 +25,8 @@ export default async function Reports({ params, searchParams }) {
         )}
         {rows.length ? (
           <Sheet columns={columns} rows={rows} />
-        ) : <Empty>{report.note ? 'There is not enough to show for these dates.' : 'Nothing was recorded for these dates.'}</Empty>}
-        {report.note && <p className="quiet" style={{ marginTop: 14 }}>{report.note}</p>}
+        ) : <Empty>{note ? 'There is not enough to show for these dates.' : 'Nothing was recorded for these dates.'}</Empty>}
+        {note && <p className="quiet" style={{ marginTop: 14 }}>{note}</p>}
       </Card>
     </>
   );

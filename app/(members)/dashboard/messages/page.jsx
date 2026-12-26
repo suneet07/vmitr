@@ -1,17 +1,12 @@
 import Link from 'next/link';
 import { Card, Empty, Face, PageHead, Tag } from '@/components/app/Bits';
-import { requireMember } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
+import { load } from '@/lib/app/api';
 import { moment } from '@/lib/app/format';
 
 export const metadata = { title: 'Messages' };
 
 export default async function Messages() {
-  const me = await requireMember();
-  const rows = await sql`
-    select t.*, m.name, m.photo_id, (select count(*)::int from messages where from_id = t.other and to_id = ${me.id} and read_at is null) as unread
-    from (select distinct on (other) * from (select case when from_id = ${me.id} then to_id else from_id end as other, body, at, from_id = ${me.id} as mine from messages where from_id = ${me.id} or to_id = ${me.id}) x order by other, at desc) t
-    join members m on m.id = t.other order by t.at desc limit 200`;
+  const rows = await load('/messages');
   return (
     <>
       <PageHead title="Messages"><Link className="btn" href="/dashboard/members">Write to a member</Link></PageHead>

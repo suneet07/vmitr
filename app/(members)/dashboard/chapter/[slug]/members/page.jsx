@@ -1,20 +1,15 @@
 import Link from 'next/link';
 import { Card, Empty, Face, PageHead, Reach, Tabs, Tag } from '@/components/app/Bits';
-import { requireLeader } from '@/lib/app/auth';
-import { sql } from '@/lib/app/db';
-import { addDays, day, jobNames, memberStatus, today } from '@/lib/app/format';
+import { at, load } from '@/lib/app/api';
+import { day, jobNames, memberStatus, today } from '@/lib/app/format';
 
 export const metadata = { title: 'Chapter members' };
 
 export default async function ChapterMembers({ params, searchParams }) {
   const { slug } = await params;
-  const { chapter } = await requireLeader(slug);
-  const due = (await searchParams).show === 'renewals';
-  const soon = addDays(today(), 60);
-  const rows = await sql`
-    select m.id, m.name, m.company, m.phone, m.photo_id, m.status, m.renews_on, k.name as category, array(select job from jobs where member_id = m.id) as jobs
-    from members m left join categories k on k.id = m.category_id where m.chapter_id = ${chapter.id} and m.status <> 'left' ${due ? sql`and m.renews_on <= ${soon}` : sql``}
-    order by ${due ? sql`m.renews_on,` : sql``} m.name`;
+  const { show } = await searchParams;
+  const due = show === 'renewals';
+  const { rows } = await load(at`/chapters/${slug}/members`, { show });
   const base = `/dashboard/chapter/${slug}/members`;
   return (
     <>
