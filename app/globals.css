@@ -740,8 +740,11 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .tour-view { order: -1; padding: 8px; }
   .tour-view .arrows { display: none; }
   .tour-photos img { border-radius: 13px; }
-  .tour-text { gap: 18px; padding: 20px 18px 18px; }
-  .tour-copy { min-height: 11.6em; }
+  .tour-text { gap: 28px; padding: 20px 18px 18px; }
+  /* All the texts share one space, so the card is as tall as the longest and keeps its height between tabs */
+  .tour-copy { display: grid; min-height: 0; }
+  .tour-copy > div { grid-area: 1 / 1; }
+  .tour-copy > [hidden] { display: block !important; visibility: hidden; }
   .tour-copy h3 { font-size: 1.5rem; }
   .tour-copy p { margin-top: 8px; font-size: 1.02rem; }
   .tour-icons { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
