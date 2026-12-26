@@ -8,7 +8,7 @@ import { whatsapp } from '@/lib/site';
 
 export const metadata = {
   title: 'Arambh',
-  description: 'Arambh, the Vmitr plan for individuals and small businesses starting in referral marketing.',
+  description: 'Arambh, the Vmitr chapter for individuals and small businesses starting in referral marketing.',
 };
 
 export default function Arambh() {

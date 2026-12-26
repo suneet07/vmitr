@@ -3,11 +3,12 @@ const moved = {
   '/index.html': '/',
   '/index-2.html': '/',
   '/about.html': '/about',
-  '/subscriptions.html': '/subscriptions',
+  '/subscriptions.html': '/membership',
   '/subscription-1.html': '/arambh',
   '/subscription-2.html': '/shubarambh',
   '/contact.html': '/contact',
   '/login.html': '/login',
+  '/subscriptions': '/membership', /* the page's address on this site until it was renamed */
   '/dashboard.html': 'https://vmitr.com/dashboard.html',
 };
 

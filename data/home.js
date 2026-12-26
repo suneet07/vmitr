@@ -39,5 +39,5 @@ export const meetups = [
 export const joining = [
   { photo: 'group', alt: 'Members together after a chapter lunch', title: 'Receive an invitation', text: 'Become part of an exclusive network by receiving an invitation to a Vmitr chapter.' },
   { photo: 'lunch', alt: 'Two members talking over lunch', title: 'Meet the members', text: 'Connect with dynamic professionals and explore new opportunities for growth and collaboration.' },
-  { photo: 'award', alt: 'Two members with an award plaque', title: 'Choose your plan', text: 'Start with Arambh or scale up with Shubarambh.' },
+  { photo: 'award', alt: 'Two members with an award plaque', title: 'Choose your chapter', text: 'Start with Arambh or scale up with Shubarambh.' },
 ];

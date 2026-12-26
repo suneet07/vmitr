@@ -3,7 +3,7 @@ import { CalendarCheck, ChartBar, ChartLineUp, ChatsCircle, Crown, GraduationCap
 export const arambh = {
   name: 'Arambh',
   href: '/arambh',
-  message: 'Interested in Arambh Plan',
+  message: 'Interested in the Arambh chapter',
   features: ['Referral Dashboard Access', 'Basic Marketing Toolkit', 'Offline Meetups & Networking Events', 'Community Webinars & Seminars', 'Member Directory Listing', 'WhatsApp Group Access', 'Monthly Business Insights Newsletter'],
   highlights: ['Referral Dashboard Access', 'Basic Marketing Toolkit', 'Offline Meetups', 'Community Webinars & Seminars'],
   summary: 'Tailored for individuals and small business owners looking to build a strong foundation in referral marketing.',
@@ -29,7 +29,7 @@ export const arambh = {
 export const shubarambh = {
   name: 'Shubarambh',
   href: '/shubarambh',
-  message: 'Interested in Shubarambh Premium Plan',
+  message: 'Interested in the Shubarambh premium chapter',
   features: ['Advanced Analytics Dashboard', 'Dedicated Account Manager', 'Priority Offline Meetups & VIP Events', 'Premium Marketing Suite', 'Business Spotlight & Featured Listings', '1-on-1 Business Consultation', 'Priority Customer Support'],
   highlights: ['All Arambh Features', 'Advanced Analytics Dashboard', 'Dedicated Account Manager', 'Offline Meetups'],
   summary: 'Designed for agencies and professional marketers who need full-scale tools and elevated support to scale their referral performance.',

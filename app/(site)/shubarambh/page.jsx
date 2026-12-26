@@ -11,10 +11,10 @@ import { whatsapp } from '@/lib/site';
 
 export const metadata = {
   title: 'Shubarambh',
-  description: 'Shubarambh, the Vmitr premium plan for agencies and professionals who need full-scale referral marketing tools.',
+  description: 'Shubarambh, the Vmitr premium chapter for agencies and professionals who need full-scale referral marketing tools.',
 };
 
-/* This member writes about the premium plan */
+/* This member writes about the premium chapter */
 const member = voices.find(({ name }) => name === 'Sudhir Goyal');
 
 export default function Shubarambh() {
