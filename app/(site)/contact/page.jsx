@@ -1,8 +1,8 @@
 import { EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
+import EnquiryFields from '@/components/EnquiryFields';
 import Go from '@/components/Go';
 import Light from '@/components/Light';
-import PhoneInput from '@/components/PhoneInput';
 import StreetMap from '@/components/StreetMap';
 import WhatsAppForm from '@/components/WhatsAppForm';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
@@ -28,12 +28,9 @@ export default function Contact() {
           <h1>Get in touch with us</h1>
           <p className="intro">We believe in the power of collaboration. Reach out and let&apos;s start a conversation about growing your business together.</p>
         </div>
-        <WhatsAppForm className="card message">
-          <h2>Send a message</h2>
-          <label>Your name<input name="name" type="text" autoComplete="name" required /></label>
-          <label>Phone number<PhoneInput required /></label>
-          <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
-          <label>Message<textarea data-lenis-prevent name="message" rows={4} required /></label>
+        <WhatsAppForm className="card message" note="I would like to get in touch with Vmitr.">
+          <h2>Send us your details</h2>
+          <EnquiryFields />
           <div className="send">
             <Button icon={WhatsAppIcon}>Send on WhatsApp</Button>
             <Button tone="plain" icon={null} name="by" value="email">Send by email</Button>

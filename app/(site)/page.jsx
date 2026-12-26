@@ -1,6 +1,7 @@
 import { Handshake, Phone } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Checks from '@/components/Checks';
+import EnquiryFields from '@/components/EnquiryFields';
 import Figures from '@/components/Figures';
 import Join from '@/components/Join';
 import Light from '@/components/Light';
@@ -94,9 +95,7 @@ export default function Home() {
           <StreetMap />
           <p>Our network brings together entrepreneurs, professionals and industry leaders.</p>
           <WhatsAppForm className="card">
-            <label>Your name<input name="name" type="text" autoComplete="name" required /></label>
-            <label>Your business<input name="business" type="text" autoComplete="organization" /></label>
-            <label>Message<textarea data-lenis-prevent name="message" rows={3} /></label>
+            <EnquiryFields />
             <Button icon={WhatsAppIcon}>Join Vmitr</Button>
           </WhatsAppForm>
         </div>
