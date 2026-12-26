@@ -1,9 +1,10 @@
-import { Check, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
+import { Check } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Checks from '@/components/Checks';
 import Closing from '@/components/Closing';
 import Light from '@/components/Light';
 import Pills from '@/components/Pills';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { benefits } from '@/data/home';
 import { arambh, shubarambh } from '@/data/plans';
 import { whatsapp } from '@/lib/site';
@@ -55,7 +56,7 @@ export default function Subscriptions() {
       </section>
 
       <Closing title="Not sure which plan fits you?" text="Talk to us on WhatsApp and we will help you choose.">
-        <Button tone="white" icon={WhatsappLogo} href={whatsapp()}>Connect on WhatsApp</Button>
+        <Button tone="white" icon={WhatsAppIcon} href={whatsapp()}>Connect on WhatsApp</Button>
       </Closing>
     </main>
   );

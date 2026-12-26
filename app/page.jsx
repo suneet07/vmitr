@@ -1,4 +1,4 @@
-import { Handshake, Phone, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
+import { Handshake, Phone } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Checks from '@/components/Checks';
 import Figures from '@/components/Figures';
@@ -14,6 +14,7 @@ import StreetMap from '@/components/StreetMap';
 import Team from '@/components/Team';
 import Voices from '@/components/Voices';
 import WhatsAppForm from '@/components/WhatsAppForm';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { benefits, figures } from '@/data/home';
 import { arambh, shubarambh } from '@/data/plans';
 import { phone } from '@/lib/site';
@@ -96,7 +97,7 @@ export default function Home() {
             <label>Your name<input name="name" type="text" autoComplete="name" required /></label>
             <label>Your business<input name="business" type="text" autoComplete="organization" /></label>
             <label>Message<textarea data-lenis-prevent name="message" rows={3} /></label>
-            <Button icon={WhatsappLogo}>Join Vmitr</Button>
+            <Button icon={WhatsAppIcon}>Join Vmitr</Button>
             <small>This opens WhatsApp with your details filled in. Nothing is sent until you press send there.</small>
           </WhatsAppForm>
         </div>

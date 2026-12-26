@@ -1,10 +1,11 @@
-import { EnvelopeSimple, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
+import { EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Go from '@/components/Go';
 import Light from '@/components/Light';
 import PhoneInput from '@/components/PhoneInput';
 import StreetMap from '@/components/StreetMap';
 import WhatsAppForm from '@/components/WhatsAppForm';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { address, email, mapLink, phone } from '@/lib/site';
 
 export const metadata = {
@@ -34,7 +35,7 @@ export default function Contact() {
           <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
           <label>Message<textarea data-lenis-prevent name="message" rows={4} required /></label>
           <div className="send">
-            <Button icon={WhatsappLogo}>Send on WhatsApp</Button>
+            <Button icon={WhatsAppIcon}>Send on WhatsApp</Button>
             <Button tone="plain" icon={null} name="by" value="email">Send by email</Button>
           </div>
           <small>This opens WhatsApp or your email app with your message filled in. We promise not to disclose your personal information to third parties.</small>

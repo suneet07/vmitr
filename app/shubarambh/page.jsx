@@ -1,10 +1,10 @@
-import { WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Closing from '@/components/Closing';
 import Go from '@/components/Go';
 import Photo from '@/components/Photo';
 import PlanPage from '@/components/PlanPage';
 import Quote from '@/components/Quote';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { voices } from '@/data/people';
 import { shubarambh } from '@/data/plans';
 import { whatsapp } from '@/lib/site';
@@ -34,7 +34,7 @@ export default function Shubarambh() {
         text="Our premium support team is ready to help you make the most of your Shubarambh membership."
         photo={<Photo name="group" alt="Members together after a chapter lunch" />}
       >
-        <Button tone="white" icon={WhatsappLogo} href={whatsapp(shubarambh.message)}>Connect on WhatsApp</Button>
+        <Button tone="white" icon={WhatsAppIcon} href={whatsapp(shubarambh.message)}>Connect on WhatsApp</Button>
         <Go className="also" href="/arambh">Or see Arambh</Go>
       </Closing>
     </PlanPage>

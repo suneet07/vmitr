@@ -1,8 +1,8 @@
-import { WhatsappLogo } from '@phosphor-icons/react/dist/ssr';
 import Button from '@/components/Button';
 import Closing from '@/components/Closing';
 import Go from '@/components/Go';
 import PlanPage from '@/components/PlanPage';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { arambh } from '@/data/plans';
 import { whatsapp } from '@/lib/site';
 
@@ -23,7 +23,7 @@ export default function Arambh() {
       tourTitle="What you get with Arambh"
     >
       <Closing title="Ready to begin your Arambh?" text="Join Vmitr's referral network and transform your business connections into real growth.">
-        <Button tone="white" icon={WhatsappLogo} href={whatsapp(arambh.message)}>Connect on WhatsApp</Button>
+        <Button tone="white" icon={WhatsAppIcon} href={whatsapp(arambh.message)}>Connect on WhatsApp</Button>
         <Go className="also" href="/shubarambh">Or see Shubarambh</Go>
       </Closing>
     </PlanPage>
