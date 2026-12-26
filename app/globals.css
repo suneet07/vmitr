@@ -565,9 +565,12 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .burger i { width: 20px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .3s; }
   .burger[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
   .burger[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
-  .top nav { position: absolute; top: calc(100% + 8px); left: 0; width: min(100%, 300px); display: none; flex-direction: column; align-items: stretch; padding: 14px; border-radius: 28px; background: #fff; color: var(--ink); box-shadow: 0 24px 60px rgb(3 33 27 / .25); }
-  .top nav.open { display: flex; animation: menu .35s cubic-bezier(.2, .8, .2, 1); }
-  @keyframes menu { from { opacity: 0; transform: translateX(-28px); } }
+  .top nav { position: absolute; top: calc(100% + 8px); left: 0; width: min(100%, 400px); display: flex; flex-direction: column; align-items: stretch; padding: 14px; border-radius: 28px; background: #fff; color: var(--ink); box-shadow: 0 24px 60px rgb(3 33 27 / .25); }
+  /* Slides in from beyond the left edge, and back out when closed */
+  .top nav:not(.open) { visibility: hidden; transform: translateX(calc(-100% - 60px)); }
+  .top nav { transition: transform .5s cubic-bezier(.3, .8, .3, 1), visibility .5s; }
+  .veil { position: fixed; z-index: 19; inset: 0; background: rgb(3 33 27 / .45); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+  .veil.open { opacity: 1; visibility: visible; }
   .top .links { flex-direction: column; }
   .top .links a, .login { display: block; padding: 12px 14px; font-size: 1.25rem; }
   .top nav .btn { background: var(--green); color: #fff; margin-top: 6px; }
@@ -765,7 +768,6 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
-  .top nav.open { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .top { background: var(--deep); }
