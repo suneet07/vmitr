@@ -6,7 +6,7 @@ import { cleanAddress } from '../lib/app/address.mjs';
 
 const password = 'vmitr-test-2026';
 const sql = postgres(cleanAddress(process.env.POSTGRES_URL), { max: 1, prepare: false });
-const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY).auth.admin;
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY).auth.admin;
 
 /* The same "random" numbers every time, so the screens can be compared between runs */
 let seed = 7;
