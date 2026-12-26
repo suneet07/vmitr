@@ -1,0 +1,19 @@
+import express from 'express';
+import { requireMember } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import { createRouter } from '../../utils/router.js';
+import * as changeRequestRules from '../change-requests/change-requests.validation.js';
+import * as controller from './profile.controller.js';
+import * as rules from './profile.validation.js';
+
+const router = createRouter();
+router.use(requireMember);
+router.get('/', controller.me);
+router.get('/counts', controller.counts);
+router.get('/options', controller.options);
+router.put('/', validate(rules.profile), controller.save);
+router.put('/card', validate(rules.card), controller.saveCard);
+router.put('/pictures/:which', express.raw({ type: () => true, limit: 400_000 }), controller.savePicture);
+router.post('/change-requests', validate(changeRequestRules.request), controller.askForChange);
+
+export default router;

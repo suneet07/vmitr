@@ -1,8 +1,8 @@
-/* Brings the database up to date: runs each file in db/migrations once, in order.
-   `npm run build` runs this first, but only for the live site (or with --now), so previews never change the database. */
+/* Brings the database up to date: runs each file in backend/db/migrations once, in order.
+   It only runs for the live site, or with --now (`npm run migrate`), so a preview never changes the live database. */
 import { readdir, readFile } from 'node:fs/promises';
 import postgres from 'postgres';
-import { cleanAddress } from '../lib/app/address.mjs';
+import { cleanAddress } from '../src/config/address.js';
 
 const url = cleanAddress(process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL);
 const wanted = process.env.VERCEL_ENV === 'production' || process.argv.includes('--now');

@@ -1,0 +1,118 @@
+import { Router } from 'express';
+import { requireAdmin } from './middleware/auth.js';
+import activity from './modules/activity/activity.routes.js';
+import analytics from './modules/analytics/analytics.routes.js';
+import * as applications from './modules/applications/applications.routes.js';
+import auth from './modules/auth/auth.routes.js';
+import business from './modules/business/business.routes.js';
+import cards from './modules/cards/cards.routes.js';
+import categories from './modules/categories/categories.routes.js';
+import changeRequests from './modules/change-requests/change-requests.routes.js';
+import * as chapters from './modules/chapters/chapters.routes.js';
+import connections from './modules/connections/connections.routes.js';
+import * as dashboards from './modules/dashboards/dashboards.routes.js';
+import * as emails from './modules/emails/emails.routes.js';
+import * as events from './modules/events/events.routes.js';
+import feedback from './modules/feedback/feedback.routes.js';
+import fees from './modules/fees/fees.routes.js';
+import goals from './modules/goals/goals.routes.js';
+import groups from './modules/groups/groups.routes.js';
+import helper from './modules/helper/helper.routes.js';
+import history from './modules/history/history.routes.js';
+import images from './modules/images/images.routes.js';
+import learning from './modules/learning/learning.routes.js';
+import * as meetings from './modules/meetings/meetings.routes.js';
+import memberImport from './modules/member-import/member-import.routes.js';
+import * as members from './modules/members/members.routes.js';
+import * as mentoring from './modules/mentoring/mentoring.routes.js';
+import messages from './modules/messages/messages.routes.js';
+import * as news from './modules/news/news.routes.js';
+import oneToOnes from './modules/one-to-ones/one-to-ones.routes.js';
+import * as payments from './modules/payments/payments.routes.js';
+import profile from './modules/profile/profile.routes.js';
+import referrals from './modules/referrals/referrals.routes.js';
+import reminders from './modules/reminders/reminders.routes.js';
+import reports from './modules/reports/reports.routes.js';
+import reviews from './modules/reviews/reviews.routes.js';
+import scores from './modules/scores/scores.routes.js';
+import settings from './modules/settings/settings.routes.js';
+import * as speakers from './modules/speakers/speakers.routes.js';
+import testimonials from './modules/testimonials/testimonials.routes.js';
+import * as training from './modules/training/training.routes.js';
+import * as visitors from './modules/visitors/visitors.routes.js';
+
+const router = Router();
+
+/* No sign-in needed */
+router.get('/health', (req, res) => res.json({ ok: true }));
+router.use('/auth', auth);
+router.use('/cards', cards);
+router.use('/images', images);
+router.use('/daily', reminders);
+router.use('/public/chapters', chapters.open);
+router.use('/public/chapters/:slug/visits', visitors.open);
+router.use('/public/chapters/:slug/applications', applications.open);
+router.use('/public/applications', applications.applicant);
+router.use('/payments', payments.payer);
+
+/* Members. Each of these files says which of its routes also need a chapter. */
+router.use('/me', profile);
+router.use('/dashboard', dashboards.member);
+router.use('/members', members.directory);
+router.use('/referrals', referrals);
+router.use('/business', business);
+router.use('/one-to-ones', oneToOnes);
+router.use('/learning', learning);
+router.use('/history', history);
+router.use('/meetings', meetings.member);
+router.use('/speakers', speakers.member);
+router.use('/mentoring', mentoring.member);
+router.use('/visitors', visitors.member);
+router.use('/membership', payments.membership);
+router.use('/testimonials', testimonials);
+router.use('/connections', connections);
+router.use('/groups', groups);
+router.use('/messages', messages);
+router.use('/events', events.member);
+router.use('/courses', training.member);
+router.use('/news', news.member);
+router.use('/feedback', feedback);
+router.use('/helper', helper);
+
+/* The leaders of one chapter. Each route names the job it needs. */
+router.use('/chapters/:slug/dashboard', dashboards.chapter);
+router.use('/chapters/:slug/meetings', meetings.chapter);
+router.use('/chapters/:slug/members', members.chapter);
+router.use('/chapters/:slug/visitors', visitors.chapter);
+router.use('/chapters/:slug/applications', applications.chapter);
+router.use('/chapters/:slug/mentoring', mentoring.chapter);
+router.use('/chapters/:slug/speakers', speakers.chapter);
+router.use('/chapters/:slug/goals', goals);
+router.use('/chapters/:slug/scores', scores);
+router.use('/chapters/:slug/reports', reports);
+router.use('/chapters/:slug/reviews', reviews);
+router.use('/chapters/:slug/news', news.chapter);
+router.use('/chapters/:slug', chapters.leader);
+
+/* Vmitr admins only */
+router.use('/admin', requireAdmin);
+router.use('/admin/dashboard', dashboards.admin);
+router.use('/admin/analytics', analytics);
+router.use('/admin/activity', activity);
+router.use('/admin/members/import', memberImport);
+router.use('/admin/members', members.admin);
+router.use('/admin/change-requests', changeRequests);
+router.use('/admin/chapters', chapters.admin);
+router.use('/admin/categories', categories);
+router.use('/admin/applications', applications.admin);
+router.use('/admin/payments', payments.admin);
+router.use('/admin/fees', fees);
+router.use('/admin/settings', settings);
+router.use('/admin/events', events.admin);
+router.use('/admin/courses', training.admin);
+router.use('/admin/news', news.admin);
+router.use('/admin/emails', emails.log);
+router.use('/admin/mailings', emails.mailings);
+router.use('/admin/wording', emails.wording);
+
+export default router;

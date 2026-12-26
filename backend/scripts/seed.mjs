@@ -2,12 +2,12 @@
    It refuses to run on a database that already has members. Without the secret key it adds the members but no logins. */
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
-import { cleanAddress } from '../lib/app/address.mjs';
+import { env } from '../src/config/env.js';
 
 const password = 'vmitr-test-2026';
-const sql = postgres(cleanAddress(process.env.POSTGRES_URL), { max: 1, prepare: false });
-const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const admin = secretKey && createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, secretKey).auth.admin;
+const sql = postgres(env.databaseUrl, { max: 1, prepare: false });
+const { url, secretKey } = env.supabase;
+const admin = secretKey && createClient(url, secretKey).auth.admin;
 
 /* The same "random" numbers every time, so the screens can be compared between runs */
 let seed = 7;
