@@ -47,7 +47,7 @@ export default function About() {
       </section>
 
       <section className="who wrap">
-        <SectionHead title="Welcome to Vmitr"><Button tone="plain" href="/subscriptions">See subscriptions</Button></SectionHead>
+        <SectionHead title="Welcome to Vmitr"><Button tone="plain" href="/membership">See membership</Button></SectionHead>
         <div className="who-grid">
           <div className="invite">
             <span className="disc"><EnvelopeSimpleOpen className="icon" /></span>

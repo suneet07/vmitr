@@ -13,10 +13,10 @@ const links = [
   { label: 'About', href: '/about', icon: UsersThree },
   { label: 'Services', href: '/#services', icon: Briefcase },
   { label: 'Meetups', href: '/about#meetups', home: '/#meetups', icon: CalendarDots },
-  { label: 'Subscriptions', href: '/subscriptions', also: ['/arambh', '/shubarambh'], icon: Crown },
+  { label: 'Membership', href: '/membership', also: ['/arambh', '/shubarambh'], icon: Crown },
   { label: 'Contact', href: '/contact', icon: EnvelopeSimple },
 ];
-const membership = [
+const chapters = [
   { label: 'Arambh', href: '/arambh', icon: Handshake },
   { label: 'Shubarambh', href: '/shubarambh', icon: Star },
 ];
@@ -57,8 +57,8 @@ export default function Header() {
             ))}
           </div>
           <div className="member">
-            <p className="phone-only">Membership</p>
-            {membership.map(({ label, href, icon: Icon }) => (
+            <p className="phone-only">Chapters</p>
+            {chapters.map(({ label, href, icon: Icon }) => (
               <Go key={label} className="phone-only" href={href} aria-current={current(href)} onClick={close}><Icon className="icon" />{label}</Go>
             ))}
             <Go className="login" href="/login" aria-current={current('/login')} onClick={close}><SignIn className="icon" />Member Login</Go>

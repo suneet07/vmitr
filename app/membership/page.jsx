@@ -10,8 +10,8 @@ import { arambh, shubarambh } from '@/data/plans';
 import { whatsapp } from '@/lib/site';
 
 export const metadata = {
-  title: 'Subscriptions',
-  description: 'Two Vmitr subscriptions: Arambh to start in referral marketing, Shubarambh to scale up.',
+  title: 'Membership',
+  description: 'Vmitr membership has two chapters: Arambh to start in referral marketing, Shubarambh to scale up.',
 };
 
 const offers = [
@@ -21,16 +21,16 @@ const offers = [
 
 const Included = () => <td><Check className="icon" /><span className="hidden">Included</span></td>;
 
-export default function Subscriptions() {
+export default function Membership() {
   return (
     <main id="home">
-      <section className="hero sub plans-hero" aria-label="Subscriptions">
+      <section className="hero sub plans-hero" aria-label="Membership">
         <Light low />
-        <h1>Our subscriptions</h1>
-        <p className="intro">Choose the plan that fits your business goals. Whether you&apos;re starting out or scaling up, we&apos;ve got you covered.</p>
+        <h1>Our membership</h1>
+        <p className="intro">Choose the chapter that fits your business goals. Whether you&apos;re starting out or scaling up, we&apos;ve got you covered.</p>
       </section>
 
-      <section className="offers wrap" aria-label="Plans">
+      <section className="offers wrap" aria-label="Chapters">
         {offers.map(({ name, href, tag, tone, button, summary, highlights }) => (
           <article key={name} className={`offer ${tone}`}>
             <div className="offer-top"><h2>{name}</h2><span>{tag}</span></div>
@@ -55,7 +55,7 @@ export default function Subscriptions() {
         <Pills items={benefits.slice(0, 7)} />
       </section>
 
-      <Closing title="Not sure which plan fits you?" text="Talk to us on WhatsApp and we will help you choose.">
+      <Closing title="Not sure which chapter fits you?" text="Talk to us on WhatsApp and we will help you choose.">
         <Button tone="white" icon={WhatsAppIcon} href={whatsapp()}>Connect on WhatsApp</Button>
       </Closing>
     </main>

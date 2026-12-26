@@ -395,7 +395,7 @@ figcaption b { display: block; font-weight: 500; font-size: 1.1rem; color: var(-
 .closing img { width: clamp(280px, 36vw, 606px); border-radius: var(--radius); }
 .also { margin-top: 16px; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; }
 
-/* Subscriptions */
+/* Membership */
 .plans-hero.hero { padding-bottom: clamp(150px, 17vw, 260px); }
 .plans-hero.hero > :not(.light) { grid-column: 1 / -1; }
 .offers { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: calc(-1 * clamp(110px, 13vw, 200px)); }

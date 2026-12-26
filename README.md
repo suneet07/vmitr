@@ -39,9 +39,9 @@ Other old addresses, such as `/about.html`, already redirect to the new pages. T
 
 ## Where things are
 
-- `app/`: one folder per page (home, about, subscriptions, arambh, shubarambh, contact, login), plus `globals.css` with the brand colours at the top
+- `app/`: one folder per page (home, about, membership, arambh, shubarambh, contact, login), plus `globals.css` with the brand colours at the top
 - `components/`: the parts the pages are made of
-- `data/`: the text for services, plans, team and member quotes. Most wording changes happen here.
+- `data/`: the text for services, chapters (`plans.jsx`), team and member quotes. Most wording changes happen here.
 - `lib/site.js`: phone number, WhatsApp number, email, address, map pin, member login link and the agency link in the footer
 - `lib/motion.js`: page animations and smooth scrolling. With "reduce motion" on, the pages are static.
 - `lib/light.js`: the moving green light (WebGL). `public/img/light*.jpg` are its still versions.

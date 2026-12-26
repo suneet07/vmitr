@@ -8,7 +8,7 @@ import Light from './Light';
 import Photo from './Photo';
 import SectionHead from './SectionHead';
 
-/* Plan features: each icon rises as it is chosen */
+/* Chapter features: each icon rises as it is chosen */
 export default function Tour({ title, items }) {
   const [on, setOn] = useState(0);
   const box = useRef(null);
@@ -18,7 +18,7 @@ export default function Tour({ title, items }) {
 
   return (
     <section className="tour">
-      <SectionHead wrap title={title}><Button tone="plain" href="/subscriptions">Compare plans</Button></SectionHead>
+      <SectionHead wrap title={title}><Button tone="plain" href="/membership">Compare chapters</Button></SectionHead>
       <div className="tour-box" ref={box}>
         <div className="tour-text">
           <div className="tour-copy" aria-live="polite">

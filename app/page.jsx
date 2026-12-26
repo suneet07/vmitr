@@ -71,9 +71,9 @@ export default function Home() {
 
       <Voices />
 
-      <section className="plans wrap" id="subscriptions">
+      <section className="plans wrap" id="membership">
         <SectionHead title="Two ways to begin">
-          <p>Choose the plan that fits your business goals. Whether you&apos;re starting out or scaling up, we&apos;ve got you covered.</p>
+          <p>Choose the chapter that fits your business goals. Whether you&apos;re starting out or scaling up, we&apos;ve got you covered.</p>
         </SectionHead>
         <div className="pair">
           {plans.map(({ name, href, short, highlights, tone, button }) => (
