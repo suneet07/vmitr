@@ -1,12 +1,13 @@
 /* Fills an empty database with made-up members, for trying things out. `npm run seed` signs everyone up with the password below.
-   It refuses to run on a database that already has members. */
+   It refuses to run on a database that already has members. Without the secret key it adds the members but no logins. */
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
 import { cleanAddress } from '../lib/app/address.mjs';
 
 const password = 'vmitr-test-2026';
 const sql = postgres(cleanAddress(process.env.POSTGRES_URL), { max: 1, prepare: false });
-const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY).auth.admin;
+const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const admin = secretKey && createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, secretKey).auth.admin;
 
 /* The same "random" numbers every time, so the screens can be compared between runs */
 let seed = 7;
@@ -35,9 +36,9 @@ const [north] = await sql`insert into chapters ${sql({ name: 'Arambh', slug: 'ar
 const [south] = await sql`insert into chapters ${sql({ name: 'Shubarambh', slug: 'shubarambh', area: 'South Delhi', meeting_day: 5, meeting_time: '18:30', venue: 'Sample Banquet, Demo Street' })} returning id`;
 
 async function add(name, values) {
-  const { data, error } = await admin.createUser({ email: values.email, password, email_confirm: true });
+  const { data, error } = admin ? await admin.createUser({ email: values.email, password, email_confirm: true }) : {};
   if (error) throw error;
-  const [row] = await sql`insert into members ${sql({ name, auth_id: data.user.id, consent_at: new Date(), joined_on: daysAgo(400), ...values })} returning id`;
+  const [row] = await sql`insert into members ${sql({ name, auth_id: data?.user.id ?? null, consent_at: new Date(), joined_on: daysAgo(400), ...values })} returning id`;
   return row.id;
 }
 const contact = (key, index) => ({ email: `${key}@example.com`, phone: `+9190000000${String(index).padStart(2, '0')}` });
@@ -109,5 +110,5 @@ const lead = await one('courses', { title: 'Running the weekly meeting', about: 
 await sql`insert into lessons ${sql([{ course_id: lead.id, position: 1, title: 'Before, during and after', body: 'Open the presenter before people arrive. Take attendance while members introduce themselves. Submit the meeting the same day.' }])}`;
 await sql`insert into feedback ${sql([{ member_id: bharat, score: 5, comment: 'I got two good customers this year. (made up)' }, { member_id: charu, score: 3, comment: 'More visitors, please. (made up)' }])}`;
 
-console.log(`Added 12 made-up people. Sign in as admin@example.com (admin), asha@example.com (chapter head), bharat@example.com (meetings), charu@example.com (visitors), esha@example.com (membership), farhan@example.com (growth), gita@example.com (public page), kabir@example.com (head of the other chapter) or dev@example.com (member), with the password ${password}`);
+console.log(!admin ? 'Added 12 made-up people without logins, because there is no secret key.' : `Added 12 made-up people. Sign in as admin@example.com (admin), asha@example.com (chapter head), bharat@example.com (meetings), charu@example.com (visitors), esha@example.com (membership), farhan@example.com (growth), gita@example.com (public page), kabir@example.com (head of the other chapter) or dev@example.com (member), with the password ${password}`);
 await sql.end();
