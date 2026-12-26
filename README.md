@@ -2,6 +2,8 @@
 
 The full Vmitr website, built with React on Next.js 16. Animations use GSAP and Lenis.
 
+Live preview: https://vmitr.vercel.app
+
 ## Run it
 
 You need Node.js 20.9 or newer.
@@ -22,7 +24,7 @@ There are no environment variables, passwords or keys to set up.
 
 ## Publish it
 
-**Vercel:** import this repository as a new project and deploy. The default settings work, and every push to the main branch then publishes itself.
+**Vercel (in use now):** this repository is connected to Vercel, and every push to the `main` branch publishes itself to https://vmitr.vercel.app. To publish from another Vercel account, import the repository there as a new project; the default settings work.
 
 **Any other host with Node.js:** run `npm ci`, `npm run build` and `npm start`. The site listens on port 3000; use `npm start -- -p 8080` for another port. It needs a running Node.js server, so uploading files to basic shared hosting is not enough.
 
