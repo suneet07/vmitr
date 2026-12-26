@@ -38,7 +38,6 @@ export default function Contact() {
             <Button icon={WhatsAppIcon}>Send on WhatsApp</Button>
             <Button tone="plain" icon={null} name="by" value="email">Send by email</Button>
           </div>
-          <small>This opens WhatsApp or your email app with your message filled in. We promise not to disclose your personal information to third parties.</small>
         </WhatsAppForm>
       </section>
 

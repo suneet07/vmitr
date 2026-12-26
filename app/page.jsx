@@ -98,7 +98,6 @@ export default function Home() {
             <label>Your business<input name="business" type="text" autoComplete="organization" /></label>
             <label>Message<textarea data-lenis-prevent name="message" rows={3} /></label>
             <Button icon={WhatsAppIcon}>Join Vmitr</Button>
-            <small>This opens WhatsApp with your details filled in. Nothing is sent until you press send there.</small>
           </WhatsAppForm>
         </div>
       </section>

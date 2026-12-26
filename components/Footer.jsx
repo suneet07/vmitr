@@ -1,3 +1,4 @@
+import { EnvelopeSimple, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import { address, agency, email, mapLink, phone } from '@/lib/site';
 import Go from './Go';
@@ -23,9 +24,9 @@ export default function Footer() {
         ))}
         <address>
           <h2>Contact</h2>
-          <Go href={phone.href}>{phone.label}</Go>
-          <Go href={`mailto:${email}`}>{email}</Go>
-          <Go href={mapLink}>{address}</Go>
+          <Go href={phone.href}><Phone className="icon" />{phone.label}</Go>
+          <Go href={`mailto:${email}`}><EnvelopeSimple className="icon" />{email}</Go>
+          <Go href={mapLink}><MapPin className="icon" />{address}</Go>
         </address>
       </div>
       <div className="foot-base">

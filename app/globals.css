@@ -308,17 +308,18 @@ h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .contact label { display: grid; gap: 8px; font-weight: 500; }
 .contact input, .contact textarea { width: 100%; border: 1px solid transparent; border-radius: 14px; background: var(--pale); padding: 14px 16px; font-weight: 400; resize: vertical; }
 .contact input:focus, .contact textarea:focus { outline: 0; border-color: var(--green); background: #fff; }
-.contact small { font-size: .9rem; color: var(--soft); }
 
 /* Footer */
 footer { margin-top: clamp(56px, 7vw, 110px); padding-block: clamp(44px, 5vw, 76px) 28px; background: var(--pale); }
 .foot-cols, .foot-base { width: min(100% - 2 * clamp(20px, 3vw, 48px), 1440px); margin-inline: auto; }
-.foot-cols { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 40px; }
+.foot-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.5fr; gap: 40px; }
 .foot-brand img { width: 124px; padding: 10px 14px; background: #fff; border-radius: 18px; }
 .foot-brand p { margin-top: 20px; max-width: 30ch; color: var(--soft); }
 .foot-cols nav, address { display: grid; gap: 10px; align-content: start; font-style: normal; }
 .foot-cols h2 { font-size: 1.0625rem; letter-spacing: -.01em; line-height: 1.4; margin-bottom: 6px; }
 .foot-cols nav a, address a { color: var(--soft); justify-self: start; }
+address a { display: flex; gap: 10px; text-wrap: balance; }
+address .icon { width: 20px; height: 20px; margin-top: .16em; color: var(--green); }
 .foot-cols a:hover { color: var(--green); }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: clamp(40px, 4.5vw, 64px); padding-top: 24px; border-top: 1px solid var(--line); font-size: .95rem; color: var(--soft); }
 .foot-base a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -461,7 +462,6 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
 .message label { gap: 8px; font-weight: 500; }
 .message input, .message textarea { width: 100%; border: 1px solid transparent; border-radius: 14px; background: var(--pale); padding: 14px 16px; font-weight: 400; resize: vertical; }
 .message input:focus, .message textarea:focus { outline: 0; border-color: var(--green); background: #fff; }
-.message small { font-size: .92rem; color: var(--soft); }
 .send { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn.plain { background: var(--pale); }
 .message .btn:hover i { transform: scale(1.08); }
