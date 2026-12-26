@@ -27,7 +27,7 @@ export default async function Events() {
           {row.about && <p style={{ whiteSpace: 'pre-line' }}>{row.about}</p>}
           <p className="quiet">{[row.chapter ? `${row.chapter} chapter` : 'All of Vmitr', row.cost, row.seats && `${plural(Math.max(0, row.seats - row.taken), 'place')} left`, row.learning_hours > 0 && `${plural(row.learning_hours, 'learning hour')}`].filter(Boolean).join(' · ')}</p>
           {row.booking ? <><p><Tag kind="won">You have a place</Tag></p>{row.paid === 'due' && <><Pay id={row.payment} amount={money(row.total)} online={online} test={testPay} /><p className="quiet">You can also pay at the venue.</p></>}{row.paid === 'paid' ? <a className="text-link" href={`/invoice/${row.payment}`}>Paid. See the invoice</a> : <Form action={cancelBooking} submit="Give up my place" tone="plain small" className="buttons"><input type="hidden" name="event" value={row.id} /></Form>}</>
-            : <Form action={bookEvent} submit="Book my place" className="buttons"><input type="hidden" name="event" value={row.id} /></Form>}
+            : row.seats && row.taken >= row.seats ? <p><Tag>Full</Tag></p> : <Form action={bookEvent} submit="Book my place" className="buttons"><input type="hidden" name="event" value={row.id} /></Form>}
         </article>
       ))}</div> : <Card><Empty>No events are planned right now.</Empty></Card>}
       {past.length > 0 && <Card title="Events you booked before"><ul className="list">{past.map(row => <li key={row.id}><div className="who"><h3>{row.title}</h3><p>{longDay(row.held_on)}, {row.place}</p></div>{row.came && <Tag kind="attended">You were there</Tag>}</li>)}</ul></Card>}
