@@ -568,7 +568,7 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .burger[aria-expanded="true"] i:first-child { transform: translateY(4.5px) rotate(45deg); }
   .burger[aria-expanded="true"] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
   /* The menu: a panel down the left side, behind the logo. It slides in from the left edge, and back out when closed. */
-  .top nav { position: absolute; z-index: -1; top: calc(var(--inset) * -2); left: calc(var(--inset) * -2); width: clamp(236px, 70vw, 420px); height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: stretch; gap: 0; border-top: calc(var(--header) + var(--inset) * 2 + 8px) solid #fff; padding: 10px 14px 18px; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; transition: transform .5s cubic-bezier(.3, .8, .3, 1), visibility .5s; }
+  .top nav { position: absolute; z-index: -1; top: calc(var(--inset) * -2); left: calc(var(--inset) * -2); width: clamp(236px, 70vw, 420px); height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: stretch; gap: 0; border-top: calc(var(--header) + var(--inset) * 2 + 8px) solid #fff; padding: 10px 14px 40px; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; transition: transform .5s cubic-bezier(.3, .8, .3, 1), visibility .5s; }
   .top nav:not(.open) { visibility: hidden; transform: translateX(-101%); }
   .top.top:has(.open) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .top.top:has(.open) .burger { background: #fff; }
@@ -579,9 +579,9 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
   .top nav .icon { width: 22px; height: 22px; color: var(--green); }
   .top nav a[aria-current="page"] { background: var(--pale); font-weight: 500; }
   .top.top nav a[aria-current="true"] { background: none; }
-  .top .member { display: block; margin: 12px 0 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .top .member { display: block; margin: 12px 0 24px; padding-top: 14px; border-top: 1px solid var(--line); }
   .top .member p { padding: 0 14px 6px 26px; font-size: .9rem; color: var(--soft); }
-  .top nav .btn { flex: none; margin-top: auto; background: var(--green); color: #fff; }
+  .top nav .btn { flex: none; margin-block: auto; background: var(--green); color: #fff; }
   .stats { grid-template-columns: 1fr 1fr; row-gap: 40px; }
   .stats div { padding-right: 8px; }
   .belief { grid-template-columns: 1fr; gap: 28px; }
