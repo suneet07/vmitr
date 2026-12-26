@@ -39,8 +39,8 @@ export default function Header() {
 
   return (
     <header className={solid ? 'top solid' : 'top'}>
-      <Go className="logo" href="/" onClick={close}><Image src="/img/logo.png" alt="Vmitr, Dosti Aur Vyapaar" width={304} height={164} priority unoptimized /></Go>
       <button className="burger" type="button" aria-expanded={open} aria-controls="menu" aria-label="Menu" onClick={() => setOpen(!open)}><i /><i /></button>
+      <Go className="logo" href="/" onClick={close}><Image src="/img/logo.png" alt="Vmitr, Dosti Aur Vyapaar" width={304} height={164} priority unoptimized /></Go>
       <nav id="menu" className={open ? 'open' : undefined} aria-label="Main">
         <div className="links">
           {links.map(({ label, href, home, also }) => (
