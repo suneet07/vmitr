@@ -9,11 +9,12 @@ import { createChunks, stringToBase64URL } from '@supabase/ssr';
 const site = process.env.TEST_SITE_URL || 'http://localhost:3000';
 const backend = process.env.API_URL || 'http://localhost:4000';
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || 'http://backend:9999'); /* as in compose.yaml */
+const password = process.env.TEST_PASSWORD || 'vmitr-test-2026';
 
 /* Signs in through the backend and keeps the answer in the cookie that the website reads */
 async function signIn(email) {
   const reply = await fetch(`${backend}/api/auth/sign-in`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'vmitr-test-2026' }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
   });
   assert.equal(reply.status, 200, `${email} could not sign in`);
   const tokens = await reply.json();
