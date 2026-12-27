@@ -93,10 +93,10 @@ Everything stays on your computer. Do not put real members in it: the passwords 
 
 ### Connect the live site
 
-The website and the backend are two apps, so they are hosted as two projects from this one repository. This has not been done yet; try it with a test project first.
+The website and the backend are two apps, so they are hosted as two projects from this one repository. The test copy at https://vmitr-demo.vercel.app runs this way (Vercel projects `vmitr-test` and `vmitr-test-backend`). The live site does not yet.
 
 1. Create a Supabase project in the Mumbai region.
-2. Host the backend: any host that runs Node.js 22 works, and so does a second Vercel project with `backend` as its Root Directory. Keep "Include source files outside of the Root Directory" on, because the backend uses `shared/`. Give it the settings in `backend/.env.example`, with long random codes for `SETUP_CODE` and `CRON_SECRET`. Set the build command to `node scripts/migrate.mjs`, which creates the tables on the live site; elsewhere run it with `--now`.
+2. Host the backend: any host that runs Node.js 22 works, and so does a second Vercel project with `backend` as its Root Directory. Keep "Include source files outside of the Root Directory" on, because the backend uses `shared/`. Give it the settings in `backend/.env.example`, with long random codes for `SETUP_CODE` and `CRON_SECRET`. `backend/vercel.json` tells Vercel that it is an Express app and runs it in Mumbai, near the database. Set the build command to `node scripts/migrate.mjs`, which creates the tables on the live site; elsewhere run it with `--now`.
 3. In the website's project, add the settings in `.env.example`, with the backend's address as `API_URL`, and deploy again.
 4. Open `/setup`, enter the code and create the first admin. The page then closes for good, and `SETUP_CODE` can be removed.
 5. In Admin, add the chapters and members. Under More, Fees and GST, set the prices and the details for invoices. Without a price, an approved applicant joins without paying.
@@ -173,6 +173,8 @@ A second check opens every page of the running website as an admin, a chapter he
 npm ci
 npm test
 ```
+
+To check an online test copy instead, set `TEST_SITE_URL`, `API_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `TEST_PASSWORD`.
 
 ### Rules worth knowing
 
