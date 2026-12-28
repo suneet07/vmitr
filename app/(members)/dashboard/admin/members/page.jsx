@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card, Empty, News, PageHead, Tag } from '@/components/app/Bits';
+import Table from '@/components/app/Table';
 import { load } from '@/lib/app/api';
 import { day, jobNames, memberStatus } from '@/lib/app/format';
 
@@ -21,8 +22,8 @@ export default async function AdminMembers({ searchParams }) {
         <button className="btn">Show</button>
       </form>
       <Card>
-        {rows.length ? <div className="table"><table><thead><tr><th>Member</th><th>Chapter</th><th>Category</th><th>Role</th><th>Renewal</th><th>Status</th></tr></thead>
-          <tbody>{rows.map(row => <tr key={row.id}><td><Link href={`/dashboard/admin/members/${row.id}`}>{row.name}</Link><br /><small>{row.company || row.email}</small></td><td>{row.chapter ?? '–'}</td><td>{row.category ?? '–'}</td><td>{[row.is_admin && 'Vmitr admin', row.manages && 'Regional manager', row.advises && 'Chapter adviser', ...row.jobs.map(job => jobNames[job])].filter(Boolean).join(', ') || 'Member'}</td><td>{day(row.renews_on) || '–'}</td><td><Tag kind={row.status === 'active' && !row.signed ? 'waiting' : row.status}>{row.status === 'active' && !row.signed ? 'Not signed in' : memberStatus[row.status]}</Tag></td></tr>)}</tbody></table></div> : <Empty>No members match.</Empty>}
+        {rows.length ? <Table><thead><tr><th>Member</th><th>Chapter</th><th>Category</th><th>Role</th><th>Renewal</th><th>Status</th></tr></thead>
+          <tbody>{rows.map(row => <tr key={row.id}><td><Link href={`/dashboard/admin/members/${row.id}`}>{row.name}</Link><br /><small>{row.company || row.email}</small></td><td>{row.chapter ?? '–'}</td><td>{row.category ?? '–'}</td><td>{[row.is_admin && 'Vmitr admin', row.manages && 'Regional manager', row.advises && 'Chapter adviser', ...row.jobs.map(job => jobNames[job])].filter(Boolean).join(', ') || 'Member'}</td><td>{day(row.renews_on) || '–'}</td><td><Tag kind={row.status === 'active' && !row.signed ? 'waiting' : row.status}>{row.status === 'active' && !row.signed ? 'Not signed in' : memberStatus[row.status]}</Tag></td></tr>)}</tbody></Table> : <Empty>No members match.</Empty>}
       </Card>
     </>
   );

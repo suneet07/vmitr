@@ -3,6 +3,7 @@ import { answerRequest } from '../../actions/admin';
 import { Card, Empty, News, PageHead, Reach } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
 import Overview, { PeriodPick } from '@/components/app/Overview';
+import Table from '@/components/app/Table';
 import { load } from '@/lib/app/api';
 import { day, number, plural } from '@/lib/app/format';
 
@@ -24,8 +25,8 @@ export default async function Admin({ searchParams }) {
       <News done={done} />
       <Overview numbers={overview} period={period} titles={{ referrals: 'Referrals given', visitors: 'Visitors who came' }} step={step} />
       <Card title="Chapters" action={<Link href="/dashboard/admin/chapters">Manage chapters</Link>}>
-        {chapters.length ? <div className="table"><table><thead><tr><th>Chapter</th><th className="num">Members</th><th className="num">Referrals</th><th className="num">One-to-ones</th><th className="num">Visitors</th><th className="num">Attendance</th></tr></thead>
-          <tbody>{chapters.map(row => <tr key={row.slug}><td><Link href={`/dashboard/chapter/${row.slug}`}>{row.name}</Link></td><td className="num">{number(row.members)}</td><td className="num">{number(row.referrals)}</td><td className="num">{number(row.meets)}</td><td className="num">{number(row.visitors)}</td><td className="num">{row.attendance === null ? '–' : `${row.attendance}%`}</td></tr>)}</tbody></table></div> : <Empty>No chapters yet.</Empty>}
+        {chapters.length ? <Table><thead><tr><th>Chapter</th><th className="num">Members</th><th className="num">Referrals</th><th className="num">One-to-ones</th><th className="num">Visitors</th><th className="num">Attendance</th></tr></thead>
+          <tbody>{chapters.map(row => <tr key={row.slug}><td><Link href={`/dashboard/chapter/${row.slug}`}>{row.name}</Link></td><td className="num">{number(row.members)}</td><td className="num">{number(row.referrals)}</td><td className="num">{number(row.meets)}</td><td className="num">{number(row.visitors)}</td><td className="num">{row.attendance === null ? '–' : `${row.attendance}%`}</td></tr>)}</tbody></Table> : <Empty>No chapters yet.</Empty>}
       </Card>
       {requests.length > 0 && <Card className="requests" title="Changes members asked for"><ul className="list" id="requests">{requests.map(row => (
         <li key={row.id}><div className="who"><h3>{row.name}</h3><p>{{ name: 'Name', company: 'Business name', category: 'Category' }[row.field]}: {row.old || 'empty'} to {row.new}</p></div>

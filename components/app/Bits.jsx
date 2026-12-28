@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Phone } from '@phosphor-icons/react/dist/ssr';
 import { whatsappTo } from '@/lib/app/format';
 import WhatsAppIcon from '../WhatsAppIcon';
+import { AutoOpen } from './Auto';
 
 export const PageHead = ({ title, children }) => <header className="page-head"><h1>{title}</h1>{children && <div>{children}</div>}</header>;
 
@@ -30,7 +31,16 @@ export const Reach = ({ phone, name, text }) => phone && (
 
 export const Field = ({ label, hint, wide, children }) => <label className={wide ? 'field wide' : 'field'}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 
-export const Tabs = ({ items }) => <nav className="tabs" aria-label="View">{items.map(({ href, label, on }) => <Link key={href} href={href} aria-current={on ? 'page' : undefined}>{label}</Link>)}</nav>;
+/* A long row of tabs becomes a dropdown on a phone */
+export const Tabs = ({ items }) => {
+  const long = items.length > 6;
+  return (
+    <>
+      {long && <div className="tabs-pick"><AutoOpen label="View" value={items.find(item => item.on)?.href} options={items} /></div>}
+      <nav className={long ? 'tabs long' : 'tabs'} aria-label="View">{items.map(({ href, label, on }) => <Link key={href} href={href} aria-current={on ? 'page' : undefined}>{label}</Link>)}</nav>
+    </>
+  );
+};
 
 const news = {
   referral: 'Referral saved.', business: 'Business saved. The amount stays private to you.', 'one-to-one': 'One-to-one saved. You both get credit for it.',

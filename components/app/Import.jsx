@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import { importMembers } from '@/app/(members)/actions/admin';
 import { Field } from './Bits';
+import Table from './Table';
 
 const columns = { name: 'Name', company: 'Business name', email: 'Email', phone: 'Phone', category: 'Category', renews_on: 'Renewal date' };
 const known = { name: /name$|^member/, company: /business|company|firm/, email: /e-?mail/, phone: /phone|mobile|whatsapp|contact/, category: /categor|profession|type/, renews_on: /renew|expir|valid/ };
@@ -75,8 +76,8 @@ export default function Import({ chapters }) {
       {state.rows && (
         <div className="wide">
           <p className={wrong ? 'wrong' : 'right'} role="status">{wrong ? `${wrong} of ${state.rows.length} rows need fixing. Fix them in Excel and choose the file again. No one has been added.` : `All ${state.rows.length} rows are ready.`}{state.newCategories.length > 0 && ` New categories will be created: ${state.newCategories.join(', ')}.`}</p>
-          <div className="table" style={{ marginTop: 14 }}><table><thead><tr>{Object.values(columns).map(title => <th key={title}>{title}</th>)}<th>Check</th></tr></thead>
-            <tbody>{state.rows.map((row, index) => <tr key={index}>{Object.keys(columns).map(key => <td key={key}>{row[key]}</td>)}<td>{row.problems.length ? <span className="wrong">{row.problems.join(', ')}</span> : 'Ready'}</td></tr>)}</tbody></table></div>
+          <Table style={{ marginTop: 14 }}><thead><tr>{Object.values(columns).map(title => <th key={title}>{title}</th>)}<th>Check</th></tr></thead>
+            <tbody>{state.rows.map((row, index) => <tr key={index}>{Object.keys(columns).map(key => <td key={key}>{row[key]}</td>)}<td>{row.problems.length ? <span className="wrong">{row.problems.join(', ')}</span> : 'Ready'}</td></tr>)}</tbody></Table>
           {!wrong && <button className="btn" type="button" style={{ marginTop: 16 }} disabled={busy} onClick={() => ask(rows, true)}>Add {state.rows.length} members</button>}
         </div>
       )}

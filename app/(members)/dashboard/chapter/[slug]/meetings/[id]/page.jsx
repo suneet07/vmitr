@@ -5,6 +5,7 @@ import { AutoSave } from '@/components/app/Auto';
 import { Card, Empty, Field, PageHead, Reach, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
 import Roster from '@/components/app/Roster';
+import Table from '@/components/app/Table';
 import { at, load } from '@/lib/app/api';
 import { accessTo } from '@/lib/app/auth';
 import { longDay, moment, time, today, visitorStatus } from '@/lib/app/format';
@@ -34,7 +35,7 @@ export default async function Meeting({ params }) {
       </Card>
 
       <Card title="Entries this week">
-        {entries.length ? <div className="table"><table><thead><tr><th>Member</th><th className="num">Referrals given</th><th className="num">Business entries</th><th className="num">One-to-ones</th></tr></thead><tbody>{entries.map(row => <tr key={row.id}><td>{row.name}</td><td className="num">{row.referrals}</td><td className="num">{row.business}</td><td className="num">{row.meets}</td></tr>)}</tbody></table></div> : <Empty>No one has added an entry yet.</Empty>}
+        {entries.length ? <Table><thead><tr><th>Member</th><th className="num">Referrals given</th><th className="num">Business entries</th><th className="num">One-to-ones</th></tr></thead><tbody>{entries.map(row => <tr key={row.id}><td>{row.name}</td><td className="num">{row.referrals}</td><td className="num">{row.business}</td><td className="num">{row.meets}</td></tr>)}</tbody></Table> : <Empty>No one has added an entry yet.</Empty>}
         {!locked && <p className="quiet" style={{ marginTop: 12 }}>Submitting the meeting closes these entries. Members can change them until then.</p>}
       </Card>
 

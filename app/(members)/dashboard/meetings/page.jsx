@@ -2,6 +2,7 @@ import { nameSubstitute } from '../../actions/member';
 import { answerSpeaking, tickMentoring } from '../../actions/network';
 import { Card, Empty, Field, PageHead, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import Table from '@/components/app/Table';
 import { load } from '@/lib/app/api';
 import { requireChapterMember } from '@/lib/app/auth';
 import { day, longDay, marks, time } from '@/lib/app/format';
@@ -38,7 +39,7 @@ export default async function Meetings() {
         ))}</ul> : <Empty>No meetings are planned.</Empty>}
       </Card>
       <Card title="Your attendance">
-        {past.length ? <div className="table"><table><thead><tr><th>Date</th><th>You were</th></tr></thead><tbody>{past.map(item => <tr key={item.id}><td>{day(item.held_on)}</td><td>{item.mark ? <Tag kind={item.mark === 'late' ? 'late' : ''}>{marks[item.mark]}</Tag> : <span className="quiet">Not a member yet</span>}</td></tr>)}</tbody></table></div> : <Empty>Your attendance appears here after the first submitted meeting.</Empty>}
+        {past.length ? <Table><thead><tr><th>Date</th><th>You were</th></tr></thead><tbody>{past.map(item => <tr key={item.id}><td>{day(item.held_on)}</td><td>{item.mark ? <Tag kind={item.mark === 'late' ? 'late' : ''}>{marks[item.mark]}</Tag> : <span className="quiet">Not a member yet</span>}</td></tr>)}</tbody></Table> : <Empty>Your attendance appears here after the first submitted meeting.</Empty>}
       </Card>
     </>
   );

@@ -40,7 +40,9 @@ export default function Side({ unread, chapter, jobs, cares, isAdmin, name, face
 
   const under = to => path === base + to || (to && path.startsWith(`${base}${to}/`));
   const inMore = under('/more') || more.some(([to]) => under(to));
-  const link = ([to, label, Icon]) => <Link key={to} href={base + to} aria-current={under(to) ? 'page' : undefined}>{Icon && <Icon size={19} />}{label}</Link>;
+  /* A phone has room for five pages; the member's other two are on the More page there */
+  const extra = more.length > 0 ? links.slice(5) : [];
+  const link = ([to, label, Icon]) => <Link key={to} className={extra.some(item => item[0] === to) ? 'off-phone' : undefined} href={base + to} aria-current={under(to) ? 'page' : undefined}>{Icon && <Icon size={19} />}{label}</Link>;
 
   return (
     <header className="side">
@@ -49,7 +51,7 @@ export default function Side({ unread, chapter, jobs, cares, isAdmin, name, face
       <nav ref={nav} aria-label="Pages">
         {links.map(link)}
         {more.length > 0 && <>
-          <Link className="on-phone" href={`${base}/more`} aria-current={inMore ? 'page' : undefined}><DotsThreeCircle size={19} />More</Link>
+          <Link className="on-phone" href={`${base}/more`} aria-current={inMore || extra.some(([to]) => under(to)) ? 'page' : undefined}><DotsThreeCircle size={19} />More</Link>
           <details key={area} open={inMore}><summary><DotsThreeCircle size={19} />More<CaretDown className="caret" size={13} /></summary>{more.map(([to, label]) => link([to, label]))}</details>
         </>}
       </nav>
