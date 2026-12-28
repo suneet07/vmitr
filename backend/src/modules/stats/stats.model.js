@@ -1,9 +1,13 @@
 import { sql } from '../../config/database.js';
 
-/* Every function takes `who`, whose numbers to count: { member }, { chapter } or {} for all of Vmitr */
+/* Every function takes `who`, whose numbers to count: { member }, { chapter }, { chapters } or {} for all of Vmitr */
+const inChapters = (who, column) => {
+  if (who.chapters) return sql`and ${column} in ${sql(who.chapters)}`;
+  return who.chapter ? sql`and ${column} = ${who.chapter}` : sql``;
+};
 const mine = (who, column) => {
   if (who.member) return sql`and ${sql(column)} = ${who.member}`;
-  return who.chapter ? sql`and chapter_id = ${who.chapter}` : sql``;
+  return inChapters(who, sql`chapter_id`);
 };
 
 export const referralSteps = async (who, { from, to }) => (await sql`
@@ -21,6 +25,11 @@ export const business = async (who, { from, to }) => (await sql`
     (count(distinct member_id) filter (where kind = 'introduction'))::int as introduction_people
   from business where received_on between ${from} and ${to} ${mine(who, 'member_id')}`)[0];
 
+/* Whether any of these chapters has one or two members with business. Its total could be found by subtracting the others. */
+export const hasSmallGroup = async (chapters, { from, to }) => (await sql`
+  select from business where received_on between ${from} and ${to} and chapter_id in ${sql(chapters)}
+  group by chapter_id having count(distinct member_id) < 3 limit 1`).length > 0;
+
 export const attendanceByMonth = who => sql`
   with months as (
     select generate_series(date_trunc('month', india_today()) - interval '11 months', date_trunc('month', india_today()), interval '1 month')::date as month)
@@ -29,7 +38,7 @@ export const attendanceByMonth = who => sql`
   from months left join (
     select a.mark, m.held_on from attendance a join meetings m on m.id = a.meeting_id
     where m.status = 'submitted'
-      ${who.member ? sql`and a.member_id = ${who.member}` : who.chapter ? sql`and m.chapter_id = ${who.chapter}` : sql``}
+      ${who.member ? sql`and a.member_id = ${who.member}` : inChapters(who, sql`m.chapter_id`)}
   ) a on date_trunc('month', a.held_on) = months.month
   group by months.month order by months.month`;
 
@@ -41,7 +50,7 @@ export const oneToOnes = async (who, { from, to }) => (await sql`
 export const visitors = async (who, { from, to }) => (await sql`
   select count(*)::int as count from visitors v join meetings m on m.id = v.meeting_id
   where v.status in ('attended', 'joined') and m.held_on between ${from} and ${to}
-    ${who.member ? sql`and v.invited_by = ${who.member}` : who.chapter ? sql`and v.chapter_id = ${who.chapter}` : sql``}`)[0].count;
+    ${who.member ? sql`and v.invited_by = ${who.member}` : inChapters(who, sql`v.chapter_id`)}`)[0].count;
 
 export const visitorSteps = async (who, { from, to }) => (await sql`
   select count(*)::int as invited,
@@ -49,4 +58,4 @@ export const visitorSteps = async (who, { from, to }) => (await sql`
     (count(*) filter (where v.status in ('attended', 'joined')))::int as attended,
     (count(*) filter (where v.status = 'joined'))::int as joined
   from visitors v where (v.created_at at time zone 'Asia/Kolkata')::date between ${from} and ${to}
-    ${who.chapter ? sql`and v.chapter_id = ${who.chapter}` : sql``}`)[0];
+    ${inChapters(who, sql`v.chapter_id`)}`)[0];

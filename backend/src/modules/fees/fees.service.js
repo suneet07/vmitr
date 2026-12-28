@@ -2,6 +2,7 @@ import { addDays, money, plural, rupees, today } from '../../../../shared/format
 import { addYears } from '../../utils/dates.js';
 import { record } from '../activity/activity.service.js';
 import * as chapters from '../chapters/chapters.model.js';
+import * as regions from '../regions/regions.model.js';
 import * as settings from '../settings/settings.model.js';
 import * as model from './fees.model.js';
 
@@ -46,8 +47,8 @@ export async function renewalPrice(member, years) {
 
 /* For the admin's page */
 export async function overview() {
-  const [rules, places, fees] = await Promise.all([settings.get(), chapters.all(), model.list()]);
-  return { rules, chapters: places.map(({ id, name }) => ({ id, name })), fees };
+  const [rules, places, areas, fees] = await Promise.all([settings.get(), chapters.all(), regions.names(), model.list()]);
+  return { rules, chapters: places.map(({ id, name }) => ({ id, name })), regions: areas, fees };
 }
 
 export async function create(me, fee) {

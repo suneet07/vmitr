@@ -1,6 +1,8 @@
 import { requireMember } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { createRouter } from '../../utils/router.js';
+import * as education from '../education/education.controller.js';
+import * as educationRules from '../education/education.validation.js';
 import * as controller from './training.controller.js';
 import * as rules from './training.validation.js';
 
@@ -18,6 +20,7 @@ admin.get('/', controller.list);
 admin.post('/', validate(rules.createCourse), controller.create);
 admin.get('/:id', controller.show);
 admin.put('/:id', validate(rules.updateCourse), controller.update);
+admin.post('/:id/assign', validate(educationRules.everywhere), education.assignEverywhere);
 admin.post('/:id/lessons', validate(rules.lesson), controller.addLesson);
 admin.put('/:id/lessons/:lessonId', validate(rules.lesson), controller.updateLesson);
 admin.post('/:id/lessons/:lessonId/up', controller.moveLessonUp);

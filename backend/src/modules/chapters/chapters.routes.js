@@ -19,5 +19,6 @@ leader.put('/about', requireLeader('page'), validate(rules.about), controller.sa
 export const admin = createRouter();
 admin.get('/', controller.list);
 admin.post('/', validate(rules.chapter), controller.create);
+admin.get('/options', controller.formOptions);
 admin.get('/:id', controller.find);
 admin.put('/:id', validate(rules.chapter), controller.update);

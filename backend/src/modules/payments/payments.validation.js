@@ -3,7 +3,7 @@ import { choice, date, id, text, whole } from '../../utils/checks.js';
 
 /* Money that arrived outside the website */
 const { online: _, test: __, ...offline } = paymentMethods;
-const received = body => ({
+export const received = body => ({
   method: choice(body, 'method', 'how it was paid', Object.keys(offline)),
   reference: text(body, 'reference', 'the reference', { max: 100, optional: true }),
 });

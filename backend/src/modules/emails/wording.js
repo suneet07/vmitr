@@ -24,6 +24,13 @@ export const wording = {
   message: { title: 'New message', subject: '{from} sent you a message', body: 'Hello {name},\n\nYou have a new message from {from}.', button: 'Read it' },
   booking: { title: 'Event booked', subject: 'Your place at {event}', body: 'Hello {name},\n\nYour place at {event} is booked: {when}, {venue}.', button: 'See my events' },
   summary: { title: 'Meeting summary', subject: '{chapter}: the meeting on {when}', body: 'Hello {name},\n\nHere is what happened at the {chapter} meeting on {when}.\n\n{summary}', button: 'Open my dashboard' },
+  payment_due: { title: 'Payment still open, after 3 and 10 days', subject: 'Your Vmitr payment of {amount} is still open', body: 'Hello {name},\n\nThis payment is still open: {label}, {amount}. If you paid already, please tell your chapter’s treasurer.', button: 'Pay now' },
+  referral_waiting: { title: 'A referral is waiting, after 7 days', subject: 'Have you called {contact} yet?', body: 'Hello {name},\n\n{from} gave you a referral a week ago: {contact}. Please call them, or tell {from} how it is going.', button: 'See the referral' },
+  absence: { title: 'Missed a meeting', subject: 'We missed you on {when}', body: 'Hello {name},\n\nWe missed you at the {chapter} meeting on {when}. If you cannot come next time, you can send a substitute.', button: 'Name a substitute' },
+  training: { title: 'Course given to a member', subject: 'A course for you: {course}', body: 'Hello {name},\n\nPlease finish the course {course} by {when}.', button: 'Open the course' },
+  training_due: { title: 'Course is due, 3 days before', subject: 'Please finish {course} by {when}', body: 'Hello {name},\n\nThe course {course} is not finished yet. It is due on {when}.', button: 'Open the course' },
+  renewal_check: { title: 'Renewals to look at, for the chapter', subject: 'Renewals to look at in {chapter}', body: 'Hello {name},\n\nThese renewals come up within 60 days and have no answer from the chapter yet: {members}', button: 'Look at the renewals' },
+  anniversary: { title: 'Years with Vmitr', subject: '{years} with Vmitr', body: 'Hello {name},\n\nToday it is {years} since you joined the {chapter} chapter. Thank you for being a member.', button: 'See your activity' },
   feedback: { title: 'Asked for feedback, after 90 days and then twice a year', subject: 'How is Vmitr working for you?', body: 'Hello {name},\n\nHow happy are you with your membership? It takes one minute.', button: 'Tell us' },
 };
 

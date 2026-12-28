@@ -1,4 +1,4 @@
-import { holds } from '../../../shared/roles.js';
+import { isAbove, roleIn } from '../../../shared/roles.js';
 import { sql } from '../config/database.js';
 import { loginOf } from '../config/supabase.js';
 import { Forbidden, NotFound, Unauthorized } from '../utils/errors.js';
@@ -12,7 +12,9 @@ export async function authenticate(req, res, next) {
   if (login) {
     const [member] = await sql`
       select m.*, c.name as chapter, c.slug as chapter_slug, k.name as category,
-        array(select job from jobs where member_id = m.id) as jobs
+        array(select job from jobs where member_id = m.id) as jobs,
+        array(select region_id from region_managers where member_id = m.id) as regions,
+        array(select chapter_id from chapter_advisers where member_id = m.id) as advises
       from members m
       left join chapters c on c.id = m.chapter_id
       left join categories k on k.id = m.category_id
@@ -40,14 +42,37 @@ export function requireAdmin(req, res, next) {
   next();
 }
 
-/* For routes under /chapters/:slug. Lets in the people who hold the job in that chapter, and puts the chapter in req.chapter. */
+/* Someone who looks after chapters: an admin (all of them), a regional manager or an adviser */
+export function requireOverseer(req, res, next) {
+  if (!req.member) throw new Unauthorized();
+  const { is_admin: isAdmin, regions, advises } = req.member;
+  if (!isAdmin && !regions.length && !advises.length) throw new Forbidden();
+  next();
+}
+
+/* The same without advisers, who see no payments or applications */
+export function requireManager(req, res, next) {
+  if (!req.member) throw new Unauthorized();
+  if (!req.member.is_admin && !req.member.regions.length) throw new Forbidden();
+  next();
+}
+
+/* For routes under /chapters/:slug. Lets in the people who may do the job in that chapter (see shared/roles.js),
+   and puts the chapter in req.chapter and their role there in req.role. */
 export const requireLeader = (job = 'any') => async (req, res, next) => {
   const { member } = req;
   if (!member) throw new Unauthorized();
   const [chapter] = await sql`select * from chapters where slug = ${req.params.slug}`;
   if (!chapter) throw new NotFound();
-  const allowed = member.is_admin || (member.chapter_id === chapter.id && holds(member, job));
-  if (!allowed) throw new Forbidden();
-  req.chapter = chapter;
+  const role = roleIn(member, chapter, job);
+  if (!role) throw new Forbidden();
+  if (role === 'adviser' && req.method !== 'GET') throw new Forbidden('You can look at this chapter, but not change it.');
+  Object.assign(req, { chapter, role });
   next();
 };
+
+/* After requireLeader: only an admin or the regional manager */
+export function requireAbove(req, res, next) {
+  if (!isAbove(req.role)) throw new Forbidden();
+  next();
+}

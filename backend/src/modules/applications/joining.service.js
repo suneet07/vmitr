@@ -20,7 +20,7 @@ export async function join(applicationId, years, db) {
     name: who.name, company: who.company, email: who.email, phone: who.phone, gstin: who.gstin, about: who.about,
     chapter_id: who.chapter_id, category_id: who.category_id,
     category_exception: await members.seatTaken(who.chapter_id, who.category_id, db),
-    renews_on: years ? addYears(today(), years) : null, consent_at: who.consent_at,
+    renews_on: years ? addYears(today(), years) : null, consent_at: who.consent_at, sponsor_id: who.referred_by,
   }, db);
   await model.markJoined(who.id, member.id, db);
   await visitors.markJoined(who.chapter_id, who.phone, db);

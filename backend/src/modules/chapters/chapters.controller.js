@@ -9,7 +9,9 @@ export async function publicPage(req, res) {
 }
 
 export async function show(req, res) {
-  res.json({ chapter: req.chapter, new_applications: await service.newApplications(req.chapter) });
+  const access = service.accessOf(req.member, req.chapter);
+  const waiting = access.jobs.includes('joining') ? await service.newApplications(req.chapter) : 0;
+  res.json({ chapter: req.chapter, access, new_applications: waiting });
 }
 
 export async function openCategories(req, res) {
@@ -26,7 +28,11 @@ export async function list(req, res) {
 }
 
 export async function find(req, res) {
-  res.json(await service.find(req.params.id));
+  res.json(await service.forEditing(req.params.id));
+}
+
+export async function formOptions(req, res) {
+  res.json({ regions: await service.regionNames() });
 }
 
 export async function create(req, res) {

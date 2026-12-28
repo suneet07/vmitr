@@ -1,7 +1,9 @@
-import { businessKind, day, memberStatus, phoneText, visitorStatus } from '../../../../shared/format.js';
+import { businessKind, day, goalKinds, heat, memberStatus, phoneText, referralStatus, visitorStatus } from '../../../../shared/format.js';
 import { isDate } from '../../utils/checks.js';
 import { readPeriod } from '../../utils/dates.js';
 import { NotFound } from '../../utils/errors.js';
+import * as categories from '../categories/categories.model.js';
+import * as goals from '../goals/goals.model.js';
 import * as stats from '../stats/stats.service.js';
 import * as model from './reports.model.js';
 
@@ -58,6 +60,94 @@ const reports = {
     rows: async chapterId => (await model.members(chapterId)).map(row => [
       row.name, row.company, row.category ?? '', phoneText(row.phone), row.email, day(row.joined_on), day(row.renews_on), memberStatus[row.status],
     ]),
+  },
+  meetings: {
+    title: 'Week by week',
+    columns: [
+      ['Meeting', 'text'], ['Came', 'number'], ['Members marked', 'number'], ['Visitors', 'number'], ['Referrals', 'number'], ['One-to-ones', 'number'],
+      ['State', 'text'],
+    ],
+    rows: async (chapterId, range) => (await model.meetings(chapterId, range)).map(row => [
+      day(row.held_on), row.came, row.marks, row.visitors, row.referrals, row.meets,
+      { planned: 'Not submitted', submitted: 'Submitted', holiday: 'Holiday' }[row.status],
+    ]),
+  },
+  referrals: {
+    title: 'Referrals',
+    note: 'The customers’ names stay between the two members.',
+    columns: [['Date', 'text'], ['Given by', 'text'], ['Given to', 'text'], ['Kind', 'text'], ['How keen', 'text'], ['Stage', 'text']],
+    rows: async (chapterId, range) => (await model.referrals(chapterId, range)).map(row => [
+      day(row.given_on), row.giver, row.receiver, row.own_need ? 'Own need' : 'Someone they know', heat[row.heat], referralStatus[row.status],
+    ]),
+  },
+  meets: {
+    title: 'One-to-ones',
+    columns: [['Date', 'text'], ['Member', 'text'], ['Met', 'text'], ['Place', 'text']],
+    rows: async (chapterId, range) => (await model.oneToOnes(chapterId, range)).map(row => [day(row.met_on), row.one, row.other, row.place]),
+  },
+  notmet: {
+    title: 'Who has not met yet',
+    columns: [['Member', 'text'], ['Still to meet', 'number'], ['Names', 'text']],
+    rows: async (chapterId, range) => (await model.notMet(chapterId, range)).map(row => [row.one, row.count, row.others]),
+  },
+  learning: {
+    title: 'Learning',
+    columns: [['Member', 'text'], ['Hours', 'number'], ['Courses', 'number'], ['Events', 'number'], ['Last time', 'text']],
+    rows: async (chapterId, range) => (await model.learning(chapterId, range)).map(row => [row.name, row.hours, row.courses, row.events, day(row.last)]),
+  },
+  training: {
+    title: 'Assigned training',
+    undated: true,
+    columns: [['Member', 'text'], ['Course', 'text'], ['Due', 'text'], ['State', 'text']],
+    rows: async chapterId => (await model.training(chapterId)).map(row => [row.name, row.title, day(row.due_on), row.finished ? 'Finished' : 'Open']),
+  },
+  speakers: {
+    title: 'Speakers and topics',
+    columns: [['Meeting', 'text'], ['Speaker', 'text'], ['Topic', 'text'], ['Answer', 'text'], ['Learning topic', 'text']],
+    rows: async (chapterId, range) => (await model.speakers(chapterId, range)).map(row => [
+      day(row.held_on), row.name ?? '', row.topic ?? '', { asked: 'Asked', confirmed: 'Confirmed', declined: 'Cannot come' }[row.status] ?? '', row.learning_topic,
+    ]),
+  },
+  substitutes: {
+    title: 'Substitutes',
+    columns: [['Meeting', 'text'], ['Member', 'text'], ['Substitute', 'text'], ['Phone', 'text']],
+    rows: async (chapterId, range) => (await model.substitutes(chapterId, range))
+      .map(row => [day(row.held_on), row.name, row.substitute_name, phoneText(row.substitute_phone)]),
+  },
+  goals: {
+    title: 'Goals',
+    undated: true,
+    columns: [['For', 'text'], ['What', 'text'], ['Until', 'text'], ['Target', 'number'], ['Done', 'number']],
+    rows: async chapterId => (await goals.ofChapter(chapterId))
+      .map(row => [row.name ?? 'The whole chapter', goalKinds[row.kind], day(row.to_on), row.target, row.done]),
+  },
+  categories: {
+    title: 'Open categories',
+    undated: true,
+    columns: [['Category', 'text'], ['Goes with', 'text']],
+    rows: async chapterId => (await categories.inChapter(chapterId)).filter(row => !row.people).map(row => [row.name, row.family]),
+  },
+  changes: {
+    title: 'Joined and left',
+    columns: [['Date', 'text'], ['Member', 'text'], ['Business', 'text'], ['What', 'text']],
+    rows: async (chapterId, range) => (await model.changes(chapterId, range)).map(row => [day(row.on), row.name, row.company, row.what]),
+  },
+  sponsors: {
+    title: 'Who brought whom',
+    columns: [['Brought by', 'text'], ['New member', 'text'], ['Category', 'text'], ['Joined', 'text'], ['Status', 'text']],
+    rows: async (chapterId, range) => (await model.sponsors(chapterId, range))
+      .map(row => [row.sponsor, row.name, row.category ?? '', day(row.joined_on), memberStatus[row.status]]),
+  },
+  length: {
+    title: 'Length of membership',
+    undated: true,
+    columns: [['Member', 'text'], ['Joined', 'text'], ['Years', 'number'], ['Months', 'number'], ['Renewal', 'text']],
+    rows: async chapterId => (await model.length(chapterId)).map(row => [row.name, day(row.joined_on), row.years, row.months, day(row.renews_on)]),
+  },
+  testimonials: {
+    title: 'Testimonials',
+    columns: [['Member', 'text'], ['Written', 'number'], ['Received', 'number']],
+    rows: async (chapterId, range) => (await model.testimonials(chapterId, range)).map(row => [row.name, row.written, row.received]),
   },
 };
 

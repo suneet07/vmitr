@@ -1,5 +1,5 @@
 import { jobNames, memberStatus } from '../../../../shared/format.js';
-import { choice, date, email, id, list, phone, text, yes } from '../../utils/checks.js';
+import { choice, date, email, id, isId, list, phone, text, yes } from '../../utils/checks.js';
 import { Invalid } from '../../utils/errors.js';
 
 export function member(body) {
@@ -15,10 +15,14 @@ export function member(body) {
     joined_on: date(body, 'joined_on', 'joining'),
     renews_on: date(body, 'renews_on', 'renewal', { optional: true }),
     is_admin: yes(body, 'is_admin'),
+    sponsor_id: id(body, 'sponsor_id', 'a member', { optional: true }),
   };
-  if (!chapter && !values.is_admin) throw new Invalid('Please choose a chapter. Only Vmitr admins can be without one.');
+  const oversight = { regions: list(body, 'regions').filter(isId), advises: list(body, 'advises').filter(isId) };
+  if (!chapter && !values.is_admin && !oversight.regions.length && !oversight.advises.length) {
+    throw new Invalid('Please choose a chapter. Only people who look after chapters can be without one.');
+  }
   const chosen = list(body, 'jobs');
-  return { values, jobs: chapter ? Object.keys(jobNames).filter(job => chosen.includes(job)) : [] };
+  return { values, oversight, jobs: chapter ? Object.keys(jobNames).filter(job => chosen.includes(job)) : [] };
 }
 
 export const status = body => ({ status: choice(body, 'status', 'a status', Object.keys(memberStatus)) });

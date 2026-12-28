@@ -102,3 +102,14 @@ test('forgetting a password gives nothing away', async () => {
   const unknown = await guest.post('/auth/forgot', { email: 'nobody@example.com' });
   assert.deepEqual(known.body, unknown.body);
 });
+
+test('five wrong passwords close an address for a while, and a new password opens it again', async () => {
+  const guarded = await addMember('Guarded', { chapter });
+  const enter = word => guest.post('/auth/sign-in', { email: guarded.email, password: word });
+  for (let count = 0; count < 5; count += 1) assert.match((await enter('wrong password')).body.error, /not right/);
+  assert.match((await enter(password)).body.error, /15 minutes/);
+  assert.equal((await guest.post('/auth/sign-in', { email: member.email, password: 'wrong password' })).status, 422);
+  const { share } = (await admin.post(`/admin/members/${guarded.id}/invite`)).body;
+  assert.equal((await guest.post('/auth/password', { key: keyOf(share.href), consent: 'yes', ...newPassword })).status, 200);
+  assert.equal((await enter(newPassword.password)).status, 200);
+});

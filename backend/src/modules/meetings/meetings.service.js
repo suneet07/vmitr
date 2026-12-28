@@ -1,5 +1,5 @@
 import { addDays, day, longDay, plural, today } from '../../../../shared/format.js';
-import { holds } from '../../../../shared/roles.js';
+import { roleIn } from '../../../../shared/roles.js';
 import { transaction } from '../../config/database.js';
 import { Invalid, NotFound } from '../../utils/errors.js';
 import { record } from '../activity/activity.service.js';
@@ -54,7 +54,7 @@ async function find(chapter, id) {
 /* Attendance and notes are only for the leaders who run meetings */
 export async function show(me, chapter, id) {
   const meeting = await find(chapter, id);
-  const runs = holds(me, 'meetings');
+  const runs = Boolean(roleIn(me, chapter, 'meetings'));
   const [members, guests, entries] = await Promise.all([
     runs ? model.roster(meeting) : [], visitors.ofMeeting(id), model.entriesByMember(meeting),
   ]);
@@ -158,7 +158,7 @@ export async function presentation(chapter, id) {
     news.recentFor(chapter.id), goals.ofChapter(chapter.id),
   ]);
   return {
-    held_on: meeting.held_on, agenda, visitors: guests, members, speaker: speaker ?? null, year, week, news: items,
+    held_on: meeting.held_on, learning_topic: meeting.learning_topic, agenda, visitors: guests, members, speaker: speaker ?? null, year, week, news: items,
     goals: running.filter(goal => !goal.member_id),
   };
 }

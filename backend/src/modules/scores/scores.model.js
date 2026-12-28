@@ -12,7 +12,9 @@ const results = where => sql`
     (select count(*) from one_to_ones where (member_id = m.id or other_id = m.id) and met_on > range.start)::int as meets,
     (select count(*) from visitors v join meetings w on w.id = v.meeting_id
       where v.invited_by = m.id and v.status in ('attended', 'joined') and w.held_on > range.start)::int as visitors,
-    (select coalesce(sum(hours), 0) from learning where member_id = m.id and learned_on > range.start)::int as learning
+    (select coalesce(sum(hours), 0) from learning where member_id = m.id and learned_on > range.start)::int as learning,
+    (select count(*) from members where sponsor_id = m.id and joined_on > range.start)::int as sponsors,
+    (select count(*) from business where giver_id = m.id and received_on > range.start)::int as business
   from range, members m left join categories k on k.id = m.category_id
   where ${where} order by m.name`;
 

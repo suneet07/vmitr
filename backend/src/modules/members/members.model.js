@@ -15,7 +15,10 @@ export const findOther = async (id, me) => (await sql`
   select id, name, email, chapter_id from members where id = ${id} and status = 'active' and id <> ${me.id}`)[0];
 
 export const findWithJobs = async id => (await sql`
-  select *, array(select job from jobs where member_id = members.id) as jobs from members where id = ${id}`)[0];
+  select *, array(select job from jobs where member_id = members.id) as jobs,
+    array(select region_id from region_managers where member_id = members.id) as regions,
+    array(select chapter_id from chapter_advisers where member_id = members.id) as advises
+  from members where id = ${id}`)[0];
 
 export const emailTaken = async (email, db = sql) => (await db`select from members where email = ${email}`).length > 0;
 
@@ -28,6 +31,14 @@ export const seatTaken = async (chapterId, categoryId, db = sql) => (await db`
 export async function replaceJobs(memberId, jobs, db) {
   await db`delete from jobs where member_id = ${memberId}`;
   if (jobs.length) await db`insert into jobs ${db(jobs.map(job => ({ member_id: memberId, job })))}`;
+}
+
+/* The regions they manage and the chapters they advise */
+export async function replaceOversight(memberId, { regions, advises }, db) {
+  await db`delete from region_managers where member_id = ${memberId}`;
+  await db`delete from chapter_advisers where member_id = ${memberId}`;
+  if (regions.length) await db`insert into region_managers ${db(regions.map(id => ({ member_id: memberId, region_id: id })))}`;
+  if (advises.length) await db`insert into chapter_advisers ${db(advises.map(id => ({ member_id: memberId, chapter_id: id })))}`;
 }
 
 export const hasOtherAdmin = async (memberId, db) => (await db`
@@ -53,7 +64,7 @@ export const findByInviteCode = async (code, chapterId) => (await sql`
 
 /* The leaders who hold one of these jobs */
 export const leadersOf = (chapterId, jobs) => sql`
-  select m.name, m.email from members m
+  select m.id, m.name, m.email from members m
   where m.chapter_id = ${chapterId} and m.status = 'active'
     and exists (select from jobs where member_id = m.id and job in ${sql(jobs)})`;
 
@@ -99,14 +110,16 @@ export function search(words, chapter) {
 /* What every signed-in member can see of another. The PAN and the renewal date are private, so they are not here. */
 export const publicProfile = async id => (await sql`
   select m.id, m.name, m.company, m.phone, m.email, m.photo_id, m.logo_id, m.city, m.about, m.keywords, m.ideal_referral,
-    m.weekly_ask, m.weekly_ask_on, m.website, m.gstin, m.joined_on, m.chapter_id, k.name as category, c.name as chapter
+    m.weekly_ask, m.weekly_ask_on, m.introduction, m.website, m.video, m.linkedin, m.instagram, m.facebook, m.gstin, m.joined_on,
+    m.chapter_id, k.name as category, c.name as chapter, array(select id from images where member_id = m.id and gallery order by id) as gallery
   from members m left join chapters c on c.id = m.chapter_id left join categories k on k.id = m.category_id
   where m.id = ${id} and m.status = 'active'`)[0];
 
 /* The admin's list. `show` is a status, 'waiting' for members who have not signed in yet, or 'all'. */
 export const listForAdmin = ({ show, chapter, words }) => sql`
   select m.id, m.name, m.company, m.email, m.status, m.is_admin, m.renews_on, m.auth_id is not null as signed,
-    k.name as category, c.name as chapter, array(select job from jobs where member_id = m.id) as jobs
+    k.name as category, c.name as chapter, array(select job from jobs where member_id = m.id) as jobs,
+    exists (select from region_managers where member_id = m.id) as manages, exists (select from chapter_advisers where member_id = m.id) as advises
   from members m left join chapters c on c.id = m.chapter_id left join categories k on k.id = m.category_id
   where ${show === 'all' ? sql`true` : show === 'waiting' ? sql`m.status = 'active' and m.auth_id is null` : sql`m.status = ${show}`}
     ${chapter ? sql`and c.slug = ${chapter}` : sql``}
@@ -115,11 +128,13 @@ export const listForAdmin = ({ show, chapter, words }) => sql`
 
 /* Choices for the admin's form. A closed chapter or hidden category stays in the list for a member who has it. */
 export const formOptions = async member => {
-  const [chapters, categories] = await Promise.all([
+  const [chapters, categories, regions, people] = await Promise.all([
     sql`select id, name from chapters where active or id = ${member?.chapter_id ?? null} order by name`,
     sql`select id, name from categories where active or id = ${member?.category_id ?? null} order by name`,
+    sql`select id, name from regions order by name`,
+    sql`select id, name from members where status <> 'left' and email is not null and id is distinct from ${member?.id ?? null} order by name`,
   ]);
-  return { chapters, categories };
+  return { chapters, categories, regions, people };
 };
 
 /* Clears who a former member was, in every table. Counts and amounts stay, so old reports do not change. */
@@ -129,7 +144,8 @@ export async function eraseDetails(member, db) {
   await db`delete from change_requests where member_id = ${id}`;
   await db`
     update members set name = 'Former member', company = '', email = null, phone = '', about = '', keywords = '', ideal_referral = '',
-      weekly_ask = '', website = '', city = '', gstin = '', pan = '', photo_id = null, logo_id = null, card_public = false
+      weekly_ask = '', website = '', city = '', gstin = '', pan = '', photo_id = null, logo_id = null, card_public = false,
+      introduction = '', video = '', linkedin = '', instagram = '', facebook = ''
     where id = ${id}`;
   await db`
     update referrals set contact_name = 'Erased', contact_phone = '', contact_email = '', introduced = '', note = ''
@@ -142,6 +158,8 @@ export async function eraseDetails(member, db) {
   await db`delete from posts where member_id = ${id}`;
   await db`delete from group_members where member_id = ${id}`;
   await db`delete from feedback where member_id = ${id}`;
+  await db`delete from renewal_reviews where member_id = ${id}`;
+  await db`delete from course_assignments where member_id = ${id}`;
   await db`delete from emails where to_email = ${member.email}`;
   await db`
     update applications set name = 'Erased', company = '', email = '', phone = '', gstin = '', about = '', experience = '', note = ''

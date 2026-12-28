@@ -2,11 +2,11 @@ import { sql } from '../../config/database.js';
 
 /* Courses for one member. Those that prepare for their own job come first. */
 export const forMember = me => sql`
-  select c.*, count(l.id)::int as lessons, count(d.lesson_id)::int as done
-  from courses c left join lessons l on l.course_id = c.id
+  select c.*, g.due_on, count(l.id)::int as lessons, count(d.lesson_id)::int as done
+  from courses c left join lessons l on l.course_id = c.id left join course_assignments g on g.course_id = c.id and g.member_id = ${me.id}
   left join lessons_done d on d.lesson_id = l.id and d.member_id = ${me.id}
-  where c.active group by c.id having count(l.id) > 0
-  order by (c.job = any(${me.jobs})) desc nulls last, c.job nulls first, c.title`;
+  where c.active group by c.id, g.due_on having count(l.id) > 0
+  order by (g.due_on is not null and count(d.lesson_id) < count(l.id)) desc, (c.job = any(${me.jobs})) desc nulls last, c.job nulls first, c.title`;
 
 export const findActive = async id => (await sql`select * from courses where id = ${id} and active`)[0];
 

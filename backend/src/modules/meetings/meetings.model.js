@@ -7,7 +7,7 @@ export const planComing = chapterId => sql`
   insert into meetings (chapter_id, held_on, start_time, venue)
   select c.id, d::date, c.meeting_time, c.venue
   from chapters c, generate_series(india_today(), india_today() + 34, interval '1 day') d
-  where c.id = ${chapterId} and c.active and extract(dow from d) = c.meeting_day
+  where c.id = ${chapterId} and c.active and c.stage <> 'planned' and extract(dow from d) = c.meeting_day
   on conflict do nothing`;
 
 /* After a chapter's day, time or venue changes: untouched coming meetings are planned again, the rest get the new time and venue */

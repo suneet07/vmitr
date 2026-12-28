@@ -13,15 +13,22 @@ const hash = token => createHash('sha256').update(token).digest('hex');
 /* Signs in with Supabase and returns the two tokens the website keeps in cookies.
    With onlyHere it also signs out every other device, for a new password. */
 export async function signIn({ email, password }, { onlyHere = false } = {}) {
+  if (await model.wrongTries(hash(email)) >= 5) {
+    throw new Invalid('Too many wrong tries. Please wait 15 minutes, or ask for a new password.');
+  }
   const client = authClient();
   const { data, error } = await client.signInWithPassword({ email, password });
   if (error?.status === 429) throw new Invalid('Too many tries. Please wait a few minutes.');
-  if (error?.code === 'invalid_credentials') throw new Invalid('The email address or password is not right.');
+  if (error?.code === 'invalid_credentials') {
+    await model.addWrongTry(hash(email));
+    throw new Invalid('The email address or password is not right.');
+  }
   if (error) throw error;
   if (!(await model.isActiveLogin(data.user.id))) {
     await client.signOut({ scope: 'local' });
     throw new Invalid('Your membership is not active. Please contact Vmitr.');
   }
+  await model.clearTries(hash(email));
   if (onlyHere) {
     const ended = await client.signOut({ scope: 'others' });
     if (ended.error) throw ended.error;
@@ -67,6 +74,7 @@ async function setPassword(member, password) {
   }
   if (error?.code === 'weak_password') throw new Invalid('Please choose a stronger password.');
   if (error) throw error;
+  await model.clearTries(hash(member.email));
   await model.saveLogin(member.id, data.user.id);
   await model.removeLinks(member.id);
 }
