@@ -14,7 +14,7 @@ export const serviceCards = [
   { title: 'Knowledge and Skill Development', text: 'Learn from industry leaders through structured training and mentorship programs.', photo: 'hall', alt: 'A full hall of delegates at a Vmitr session' },
 ];
 
-/* For the earlier services section, components/Services.jsx, which is switched off in app/page.jsx */
+/* For the earlier services section, components/Services.jsx, which is switched off in app/(site)/page.jsx */
 export const services = [
   { title: 'Business Beyond Boundaries', text: 'Connect with 100+ business delegates and unlock growth opportunities, in a collaborative environment without limitations.', photo: 'board', alt: 'Vmitr members around a boardroom table' },
   { title: 'Growth Through Networking', text: 'Invite co-creators and allow them to work on business growth.', photo: 'lunch', alt: 'Two members talking over lunch at a meetup' },

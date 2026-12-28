@@ -15,6 +15,7 @@ const moved = {
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: '4mb' } }, /* files attached to an email */
   images: { qualities: [75, 85] },
   redirects: async () => Object.entries(moved).map(([source, destination]) => ({ source, destination, permanent: false })),
 };
