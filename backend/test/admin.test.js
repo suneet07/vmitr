@@ -115,7 +115,8 @@ test('goals, reviews, news and settings are saved', async () => {
   assert.match(open, /Outside/);
   assert.doesNotMatch(open, /Members only/);
 
-  const points = Object.fromEntries(['attendance', 'referrals', 'meets', 'visitors', 'learning'].flatMap(key => [[`worth-${key}`, 20], [`full-${key}`, 10]]));
+  const points = Object.fromEntries(['attendance', 'referrals', 'meets', 'visitors', 'learning', 'sponsors', 'business']
+    .flatMap((key, index) => [[`worth-${key}`, index < 5 ? 20 : 0], [`full-${key}`, 10]]));
   assert.equal((await admin.put('/admin/settings/points', points)).status, 200);
   assert.equal((await admin.put('/admin/settings/points', { ...points, 'worth-learning': 30 })).status, 422);
   assert.equal((await admin.get(`${at}/scores`)).body.rows[0].parts[0].worth, 20);

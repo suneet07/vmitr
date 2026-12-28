@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { plural } from '../../../../shared/format.js';
+import { isAbove, roleIn } from '../../../../shared/roles.js';
 import { transaction } from '../../config/database.js';
 import { onlinePayments, env } from '../../config/env.js';
 import { Invalid, NotFound } from '../../utils/errors.js';
@@ -88,7 +89,7 @@ export async function show(chapter, id) {
 /* The chapter recommends or declines. Vmitr has the last word, and can still decline after approving. */
 export async function review(me, chapter, id, { step, note }) {
   const application = await find(chapter, id);
-  const from = step === 'declined' && me.is_admin ? ['new', 'recommended', 'approved'] : ['new', 'recommended'];
+  const from = step === 'declined' && isAbove(roleIn(me, chapter, 'joining')) ? ['new', 'recommended', 'approved'] : ['new', 'recommended'];
   await transaction(async db => {
     if (!(await model.move(id, from, { status: step, note }, db))) throw new Invalid('This application was already answered.');
     if (step === 'declined') await payments.cancelOfApplication(id, db);

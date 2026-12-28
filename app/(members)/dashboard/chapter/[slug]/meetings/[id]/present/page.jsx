@@ -7,10 +7,11 @@ export const metadata = { title: 'Meeting presenter' };
 /* Builds the slides from the agenda an admin set and from what members entered */
 export default async function Present({ params }) {
   const { slug, id } = await params;
-  const { chapter, held_on: date, agenda, visitors, members, speaker, year, week, news, goals } = await load(at`/chapters/${slug}/meetings/${id}/presentation`);
+  const { chapter, held_on: date, agenda, visitors, members, speaker, year, week, news, goals, learning_topic: topic } = await load(at`/chapters/${slug}/meetings/${id}/presentation`);
   const face = person => person.photo_id && `/api/image/${person.photo_id}`;
   const make = {
     text: () => [{}],
+    learning: () => [topic ? { text: topic } : {}],
     visitors: () => [visitors.length ? { list: visitors.map(row => ({ title: row.name, text: [row.company, row.business_type, row.host && `guest of ${row.host}`].filter(Boolean).join(', ') })) } : { text: 'No visitors today. Who can we invite next week?' }],
     members: () => members.map(row => ({ title: row.name, text: row.ask ? `This week I am looking for: ${row.ask}` : row.ideal_referral && `A good referral for me: ${row.ideal_referral}`, photo: face(row), list: [{ title: [row.company, row.category].filter(Boolean).join(', ') }] })),
     speaker: () => [speaker ? { title: speaker.name, text: speaker.topic || speaker.company, photo: face(speaker) } : { text: 'No speaker is planned today.' }],

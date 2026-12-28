@@ -14,6 +14,8 @@ router.get('/options', controller.options);
 router.put('/', validate(rules.profile), controller.save);
 router.put('/card', validate(rules.card), controller.saveCard);
 router.put('/pictures/:which', express.raw({ type: () => true, limit: 400_000 }), controller.savePicture);
+router.post('/gallery', express.raw({ type: () => true, limit: 400_000 }), controller.addToGallery);
+router.delete('/gallery/:id', controller.removeFromGallery);
 router.post('/change-requests', validate(changeRequestRules.request), controller.askForChange);
 
 export default router;

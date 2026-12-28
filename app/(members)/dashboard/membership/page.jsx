@@ -9,7 +9,7 @@ import { day, money, paymentMethods, plural, today } from '@/lib/app/format';
 export const metadata = { title: 'Membership' };
 
 export default async function Membership() {
-  const [me, { payments, prices, online, test }] = await Promise.all([requireChapterMember(), load('/membership')]);
+  const [me, { payments, prices, online, test, obstacle }] = await Promise.all([requireChapterMember(), load('/membership')]);
   const due = payments.filter(row => row.status === 'due');
   const paid = payments.filter(row => row.status === 'paid');
   const waiting = due.find(row => row.kind === 'renewal');
@@ -23,7 +23,7 @@ export default async function Membership() {
           <p className="big">{day(me.renews_on ?? me.joined_on)}</p>
         </Card>
         <Card className="w7" title="Renew">
-          {waiting ? (
+          {obstacle ? <p className="ask">{obstacle}</p> : waiting ? (
             <><p className="big">{money(waiting.total)}</p><p className="quiet" style={{ margin: '6px 0 14px' }}>{waiting.label}{waiting.gst > 0 && `, including ${Number(waiting.gst_percent)}% GST`}</p><Pay id={waiting.id} amount={money(waiting.total)} online={online} test={test} />
               {prices.length > 1 && <details style={{ marginTop: 16 }}><summary className="text-link">Choose another length</summary><Renew prices={prices} /></details>}</>
           ) : prices.length ? <Renew prices={prices} /> : <Empty>The renewal price is not set yet. Vmitr will tell you what to pay.</Empty>}

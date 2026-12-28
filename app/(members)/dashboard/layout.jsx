@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }) {
   const { messages: unread } = await load('/me/counts');
   return (
     <div className="app">
-      <Side unread={unread} chapter={me.chapter_slug} jobs={me.jobs} isAdmin={me.is_admin} name={me.name} face={<Face person={me} />} signOut={signOut} />
+      <Side unread={unread} chapter={me.chapter_slug} jobs={me.jobs} cares={me.looks_after} isAdmin={me.is_admin} name={me.name} face={<Face person={me} />} signOut={signOut} />
       <main><Offline />{children}</main>
     </div>
   );

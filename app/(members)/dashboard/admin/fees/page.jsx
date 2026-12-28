@@ -9,18 +9,18 @@ export const metadata = { title: 'Fees and GST' };
 const kinds = { joining: 'Joining', renewal: 'Renewal', late: 'Late renewal, added on top' };
 
 export default async function Fees() {
-  const { rules, chapters, fees } = await load('/admin/fees');
+  const { rules, chapters, regions, fees } = await load('/admin/fees');
   return (
     <>
       <PageHead title="Fees and GST" />
       <div className="grid">
         <Card className="w7" title="Prices">
-          {fees.length ? <ul className="list">{fees.map(row => <li key={row.id}><div className="who"><h3>{kinds[row.kind]}{row.kind !== 'late' && `, ${plural(row.years, 'year')}`}</h3><p>{row.chapter ?? 'Every chapter without its own price'}, from {day(row.starts_on)}</p></div><strong>{rupees(row.amount)}</strong><Form action={removeFee} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="id" value={row.id} /></Form></li>)}</ul> : <Empty>No prices are set. Until then approved applicants join without paying, and members cannot renew online.</Empty>}
+          {fees.length ? <ul className="list">{fees.map(row => <li key={row.id}><div className="who"><h3>{kinds[row.kind]}{row.kind !== 'late' && `, ${plural(row.years, 'year')}`}</h3><p>{row.chapter ?? (row.region ? `Chapters in ${row.region}` : 'Every chapter without its own price')}, from {day(row.starts_on)}</p></div><strong>{rupees(row.amount)}</strong><Form action={removeFee} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="id" value={row.id} /></Form></li>)}</ul> : <Empty>No prices are set. Until then approved applicants join without paying, and members cannot renew online.</Empty>}
         </Card>
         <Card className="w5" title="Set a price">
           <Form action={saveFee} submit="Save the price" clear>
             <Field label="For"><select name="kind">{Object.entries(kinds).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
-            <Field label="Chapter"><select name="chapter"><option value="">Every chapter</option>{chapters.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label="Where"><select name="place"><option value="">Every chapter</option>{regions.length > 0 && <optgroup label="One region">{regions.map(item => <option key={item.id} value={`region:${item.id}`}>{item.name}</option>)}</optgroup>}<optgroup label="One chapter">{chapters.map(item => <option key={item.id} value={`chapter:${item.id}`}>{item.name}</option>)}</optgroup></select></Field>
             <Field label="Length"><select name="years">{[1, 2, 3].map(years => <option key={years} value={years}>{plural(years, 'year')}</option>)}</select></Field>
             <Field label="Rupees, before GST"><input name="amount" required inputMode="numeric" /></Field>
             <Field label="From" hint="The newest price that has started is used." wide><input type="date" name="starts_on" required defaultValue={today()} /></Field>

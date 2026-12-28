@@ -1,4 +1,4 @@
-import { requireAdmin, requireLeader } from '../../middleware/auth.js';
+import { requireAbove, requireLeader } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { createRouter } from '../../utils/router.js';
 import * as controller from './applications.controller.js';
@@ -14,13 +14,13 @@ export const applicant = createRouter();
 applicant.get('/:code', controller.track);
 applicant.post('/:code/withdraw', controller.withdraw);
 
-/* /chapters/:slug/applications. Only Vmitr approves. */
+/* /chapters/:slug/applications. Only Vmitr and the regional manager approve. */
 export const chapter = createRouter();
 chapter.use(requireLeader('joining'));
 chapter.get('/', controller.list);
 chapter.get('/:id', controller.show);
 chapter.post('/:id/review', validate(rules.review), controller.review);
-chapter.post('/:id/approve', requireAdmin, validate(rules.approval), controller.approve);
+chapter.post('/:id/approve', requireAbove, validate(rules.approval), controller.approve);
 
 /* /admin/applications */
 export const admin = createRouter();

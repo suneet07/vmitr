@@ -15,6 +15,7 @@ const explain = error => {
     throw new Invalid('This chapter already has a member in that category. Tick “Allow a second member in this category” to make an exception.');
   }
   if (error.constraint_name === 'members_email_key') throw new Invalid('Another member already uses that email address.');
+  if (error.code === '23503') throw new Invalid('That chapter, category or region does not exist any more. Please reload the page.');
   throw error;
 };
 
@@ -77,19 +78,20 @@ export async function forEditing(id) {
   return { member: { ...member, signed: Boolean(login) }, options: await model.formOptions(member) };
 }
 
-const rolesOf = (values, jobs) =>
-  [...jobs.map(job => jobNames[job]), values.is_admin && 'Vmitr admin'].filter(Boolean).join(', ') || 'member';
+const rolesOf = (values, jobs, { regions, advises }) =>
+  [...jobs.map(job => jobNames[job]), regions.length && 'regional manager', advises.length && 'chapter adviser', values.is_admin && 'Vmitr admin'].filter(Boolean).join(', ') || 'member';
 
-export async function create(me, { values, jobs }) {
+export async function create(me, { values, jobs, oversight }) {
   return transaction(async db => {
     const member = await model.insert(values, db);
     await model.replaceJobs(member.id, jobs, db);
-    await record(me, `Added ${member.name} (role: ${rolesOf(values, jobs)})`, values.chapter_id, db);
+    await model.replaceOversight(member.id, oversight, db);
+    await record(me, `Added ${member.name} (role: ${rolesOf(values, jobs, oversight)})`, values.chapter_id, db);
     return member;
   }).catch(explain);
 }
 
-export async function update(me, id, { values, jobs }) {
+export async function update(me, id, { values, jobs, oversight }) {
   await transaction(async db => {
     const before = await model.lock(id, db);
     if (!before) throw new Invalid('That member was not found.');
@@ -98,9 +100,10 @@ export async function update(me, id, { values, jobs }) {
     }
     await model.update(id, values, db);
     await model.replaceJobs(id, jobs, db);
+    await model.replaceOversight(id, oversight, db);
     const changed = Object.keys(values).filter(key => values[key] !== before[key])
       .map(key => key.replace(/_id$|^is_/, '').replaceAll('_', ' ')).join(', ') || 'jobs only';
-    await record(me, `Edited ${values.name} (${changed}; role: ${rolesOf(values, jobs)})`, values.chapter_id, db);
+    await record(me, `Edited ${values.name} (${changed}; role: ${rolesOf(values, jobs, oversight)})`, values.chapter_id, db);
     /* Inside the transaction, so the address and the login never disagree */
     if (before.auth_id && before.email !== values.email) await auth.changeLoginEmail(before.auth_id, values.email);
   }).catch(explain);
@@ -133,7 +136,10 @@ export async function setStatus(me, id, status) {
   const member = await model.setStatus(id, status).catch(explain);
   if (!member) throw new Invalid('That member was not found.');
   if (status === 'left') {
-    await transaction(db => model.replaceJobs(id, [], db));
+    await transaction(async db => {
+      await model.replaceJobs(id, [], db);
+      await model.replaceOversight(id, { regions: [], advises: [] }, db);
+    });
     await auth.removeLogin(member);
   }
   await record(me, outcomes[status].log.replace('{name}', () => member.name), member.chapter_id);

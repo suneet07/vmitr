@@ -1,6 +1,8 @@
-import { gstin, list, text, whole } from '../../utils/checks.js';
+import { gstin, list, text, whole, yes } from '../../utils/checks.js';
 import { Invalid } from '../../utils/errors.js';
 import { scoreParts } from '../scores/score-parts.js';
+
+export const renewals = body => ({ renewal_needs_answer: yes(body, 'renewal_needs_answer') });
 
 export function seller(body) {
   const percent = String(body.gst_percent ?? '').trim();
@@ -30,7 +32,7 @@ export function points(body) {
   return values;
 }
 
-const kinds = ['text', 'visitors', 'members', 'speaker', 'numbers', 'news'];
+const kinds = ['text', 'visitors', 'members', 'speaker', 'numbers', 'news', 'learning'];
 
 export function agenda(body) {
   const [titles, minutes, texts] = ['title', 'minutes', 'text'].map(name => list(body, name));

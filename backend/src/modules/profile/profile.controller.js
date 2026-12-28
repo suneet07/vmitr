@@ -3,7 +3,7 @@ import * as service from './profile.service.js';
 
 export async function me(req, res) {
   const { auth_id: _, ...member } = req.member;
-  res.json(member);
+  res.json({ ...member, looks_after: await service.looksAfter(req.member) });
 }
 
 export async function counts(req, res) {
@@ -27,6 +27,16 @@ export async function saveCard(req, res) {
 export async function savePicture(req, res) {
   await service.savePicture(req.member, req.params.which, req.body);
   res.json({ message: 'Saved.' });
+}
+
+export async function addToGallery(req, res) {
+  await service.addToGallery(req.member, req.body);
+  res.status(201).json({ message: 'Added.' });
+}
+
+export async function removeFromGallery(req, res) {
+  await service.removeFromGallery(req.member, req.params.id);
+  res.status(204).end();
 }
 
 export async function askForChange(req, res) {

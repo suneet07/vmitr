@@ -1,11 +1,14 @@
 import { day, paymentMethods, plural, today } from '../../../../shared/format.js';
+import { roleIn } from '../../../../shared/roles.js';
 import { transaction } from '../../config/database.js';
 import { env, onlinePayments } from '../../config/env.js';
 import { isDate } from '../../utils/checks.js';
 import { readPeriod } from '../../utils/dates.js';
 import { AppError, Invalid, NotFound } from '../../utils/errors.js';
+import * as chapters from '../chapters/chapters.model.js';
 import * as fees from '../fees/fees.service.js';
 import * as members from '../members/members.model.js';
+import * as renewals from '../renewals/renewals.service.js';
 import * as model from './payments.model.js';
 import * as razorpay from './razorpay.js';
 import { settle } from './settle.service.js';
@@ -28,8 +31,15 @@ async function due(id, me, code) {
   return payment?.status === 'due' ? payment : null;
 }
 
+/* The treasurer's side: invoices of the chapters whose money they look after */
+async function inMyBooks(id, me) {
+  const payment = me && await model.findWithCode(id);
+  const chapter = payment?.chapter_id && await chapters.find(payment.chapter_id);
+  return chapter && roleIn(me, chapter, 'money') ? payment : null;
+}
+
 export async function invoice(id, me, code) {
-  const payment = await visible(id, me, code);
+  const payment = await visible(id, me, code) ?? await inMyBooks(id, me);
   if (payment?.status !== 'paid') throw new NotFound();
   const { track_code: _, ...rest } = payment;
   return rest;
@@ -96,14 +106,14 @@ export async function webhook(body, signature) {
 /* For a member's own membership */
 
 export async function membership(me) {
-  const [payments, prices] = await Promise.all([
-    model.ofMember(me.id),
+  const [payments, obstacle, prices] = await Promise.all([
+    model.ofMember(me.id), renewals.obstacle(me),
     Promise.all([1, 2, 3].map(async years => {
       const price = await fees.renewalPrice(me, years);
       return price && { years, ...price, text: await fees.priceText(price.amount), until: fees.renewedUntil(me.renews_on, years) };
     })),
   ]);
-  return { payments, prices: prices.filter(Boolean), ...ways };
+  return { payments, obstacle, prices: prices.filter(Boolean), ...ways };
 }
 
 /* A member has one open renewal at a time */
@@ -115,10 +125,20 @@ async function openRenewal(member, years, amount, label) {
   });
 }
 
-export async function askRenewal(me, years) {
-  const price = await fees.renewalPrice(me, years);
+async function usualRenewal(member, years) {
+  const obstacle = await renewals.obstacle(member);
+  if (obstacle) throw new Invalid(obstacle);
+  const price = await fees.renewalPrice(member, years);
   if (!price) throw new Invalid('The price for this is not set yet. Please ask Vmitr.');
-  await openRenewal(me, years, price.amount, `Membership renewal, ${plural(years, 'year')}${price.late ? ', with late fee' : ''}`);
+  return openRenewal(member, years, price.amount, `Membership renewal, ${plural(years, 'year')}${price.late ? ', with late fee' : ''}`);
+}
+
+export const askRenewal = (me, years) => usualRenewal(me, years);
+
+/* For a treasurer, when a member of their chapter paid in person */
+export async function renewAtUsualPrice(me, member, { years, method, reference }) {
+  const payment = await usualRenewal(member, years);
+  await settle(payment.id, { method, reference, me });
 }
 
 /* For Vmitr admins */

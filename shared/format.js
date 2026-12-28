@@ -24,17 +24,20 @@ export const plural = (count, one, many = `${one}s`) => `${number(count)} ${coun
 /* Phone numbers are stored as +919811100000 */
 export const phoneText = value => value.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
 export const whatsappTo = (phone, text) => `https://wa.me/${phone ? phone.replace(/\D/g, '') : ''}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+export const smsTo = (phone, text) => `sms:${phone ?? ''}?body=${encodeURIComponent(text)}`;
 
 export const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export const referralStatus = { new: 'New', contacted: 'Contacted', no_reply: 'No reply yet', talking: 'In talks', won: 'Won', lost: 'Went elsewhere', not_fit: 'Not a good fit' };
+export const referralStatus = { new: 'New', contacted: 'Contacted', no_reply: 'No reply yet', talking: 'In talks', won: 'Won', lost: 'Went elsewhere', not_fit: 'Not a good fit', private: 'Kept private' };
 export const businessKind = { new: 'New business', repeat: 'Repeat business', introduction: 'From introductions' };
 export const visitorStatus = { invited: 'Invited', confirmed: 'Confirmed', attended: 'Attended', missed: 'Did not come', joined: 'Joined' };
 export const marks = { present: 'Present', late: 'Late', substitute: 'Substitute', medical: 'Medical', absent: 'Absent' };
-export const jobNames = { head: 'Chapter head', meetings: 'Meeting lead', visitors: 'Visitor host', joining: 'Membership lead', growth: 'Growth lead', page: 'Page editor' };
-export const jobWork = { head: 'runs everything in the chapter', meetings: 'takes attendance and sees reports', visitors: 'follows up visitors', joining: 'looks at applications and pairs mentors', growth: 'sets goals, plans speakers, fills open categories', page: 'edits the chapter’s public page and news' };
+export const jobNames = { head: 'Chapter head', meetings: 'Meeting lead', visitors: 'Visitor host', joining: 'Membership lead', growth: 'Growth lead', page: 'Page editor', money: 'Treasurer', learning: 'Education coordinator' };
+export const jobWork = { head: 'runs everything in the chapter', meetings: 'takes attendance and sees reports', visitors: 'follows up visitors', joining: 'looks at applications and renewals, and pairs mentors', growth: 'sets goals, plans speakers, fills open categories', page: 'edits the chapter’s public page, news and documents', money: 'follows up payments and keeps the chapter’s money book', learning: 'plans the learning topic and gives out training' };
 export const applicationStatus = { new: 'New', recommended: 'Recommended', approved: 'Approved, waiting for payment', joined: 'Joined', declined: 'Declined', withdrawn: 'Withdrawn' };
 export const paymentMethods = { cash: 'Cash', upi: 'UPI', bank: 'Bank transfer', cheque: 'Cheque', online: 'Online', test: 'Test payment' };
 export const learningKinds = { course: 'Course', event: 'Event', book: 'Book', podcast: 'Podcast', workshop: 'Workshop' };
+export const stageNames = { planned: 'Planned', forming: 'Forming', running: 'Running' };
+export const healthNames = { strong: 'Strong', steady: 'Steady', weak: 'Needs help' };
 export const goalKinds = { referrals: 'Referrals given', meets: 'One-to-ones', visitors: 'Visitors who came', learning: 'Learning hours' };
 /* Money with paise, as invoices show it */
 export const money = value => `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

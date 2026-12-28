@@ -14,6 +14,11 @@ export async function savePoints(req, res) {
   res.json({ message: 'Saved. Every score uses this from now on.' });
 }
 
+export async function saveRenewals(req, res) {
+  await service.saveRenewals(req.member, req.data);
+  res.json({ message: 'Saved.' });
+}
+
 export async function saveAgenda(req, res) {
   await service.saveAgenda(req.member, req.data);
   res.json({ message: 'Saved. The meeting presenter uses it from now on.' });

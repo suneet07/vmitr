@@ -3,19 +3,22 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { Briefcase, Buildings, CalendarDots, CaretDown, CaretUpDown, ChartBar, Coffee, DotsThreeCircle, Handshake, House, Receipt, UserPlus, UsersThree } from '@phosphor-icons/react';
+import { Briefcase, Buildings, CalendarDots, CaretDown, CaretUpDown, BookOpen, ChartBar, Coffee, DotsThreeCircle, Handshake, Heartbeat, House, IdentificationBadge, Receipt, UserPlus, UsersThree } from '@phosphor-icons/react';
 import { Install } from '../Pwa';
 import { morePages } from '@/lib/app/pages';
+import { closedToAdvisers } from '@/shared/roles';
 
 const pages = {
   own: [['', 'Home', House], ['/referrals', 'Referrals', Handshake], ['/business', 'Business', Briefcase], ['/one-to-ones', 'One-to-ones', Coffee], ['/meetings', 'Meetings', CalendarDots], ['/members', 'Members', UsersThree], ['/visitors', 'Visitors', UserPlus]],
   chapter: [['', 'Overview', House], ['/meetings', 'Meetings', CalendarDots], ['/visitors', 'Visitors', UserPlus], ['/members', 'Members', UsersThree], ['/reports', 'Reports', ChartBar]],
+  region: [['', 'Overview', House], ['/health', 'Health', Heartbeat], ['/teams', 'Teams', IdentificationBadge], ['/applications', 'Applications', UserPlus], ['/payments', 'Payments', Receipt], ['/library', 'Library', BookOpen]],
   admin: [['', 'Overview', House], ['/members', 'Members', UsersThree], ['/chapters', 'Chapters', Buildings], ['/applications', 'Applications', UserPlus], ['/payments', 'Payments', Receipt]],
 };
 
-/* The left side panel: the three areas (own, chapter, admin), then the pages of the open one.
+/* The left side panel: the areas (own, chapter, region, admin), then the pages of the open one.
+   `cares` are the chapters a regional manager or adviser looks after.
    On a phone the same pages sit along the bottom of the screen. Pages check access themselves. */
-export default function Side({ unread, chapter, jobs, isAdmin, name, face, signOut }) {
+export default function Side({ unread, chapter, jobs, cares, isAdmin, name, face, signOut }) {
   const path = usePathname();
   const menu = useRef(null);
   const nav = useRef(null);
@@ -24,12 +27,16 @@ export default function Side({ unread, chapter, jobs, isAdmin, name, face, signO
     nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [path]);
 
-  const open = path.match(/^\/dashboard\/chapter\/([^/]+)/)?.[1] ?? chapter;
-  const area = path.startsWith('/dashboard/chapter/') ? 'chapter' : path.startsWith('/dashboard/admin') || (!chapter && isAdmin) ? 'admin' : 'own';
-  const base = { own: '/dashboard', chapter: `/dashboard/chapter/${open}`, admin: '/dashboard/admin' }[area];
-  const areas = [chapter && ['own', '/dashboard', 'Mine'], (jobs.length > 0 || area === 'chapter') && open && ['chapter', `/dashboard/chapter/${open}`, 'Chapter'], isAdmin && ['admin', '/dashboard/admin', 'Admin']].filter(Boolean);
-  const links = area === 'own' && !chapter ? [] : pages[area];
-  const more = links.length ? morePages[area].filter(([, , , job]) => !job || isAdmin || jobs.includes('head') || jobs.includes(job)) : [];
+  const open = path.match(/^\/dashboard\/chapter\/([^/]+)/)?.[1] ?? chapter ?? cares[0]?.slug;
+  const manages = cares.some(item => item.manages);
+  const care = cares.find(item => item.slug === open);
+  const can = job => isAdmin || care?.manages || (open === chapter && (jobs.includes('head') || jobs.includes(job))) || (care && !closedToAdvisers.includes(job));
+
+  const area = path.startsWith('/dashboard/chapter/') ? 'chapter' : path.startsWith('/dashboard/admin') || (!chapter && isAdmin) ? 'admin' : path.startsWith('/dashboard/region') || !chapter ? 'region' : 'own';
+  const base = { own: '/dashboard', chapter: `/dashboard/chapter/${open}`, region: '/dashboard/region', admin: '/dashboard/admin' }[area];
+  const areas = [chapter && ['own', '/dashboard', 'Mine'], (jobs.length > 0 || cares.length > 0 || area === 'chapter') && open && ['chapter', `/dashboard/chapter/${open}`, 'Chapter'], cares.length > 0 && ['region', '/dashboard/region', manages ? 'Region' : 'Advising'], isAdmin && ['admin', '/dashboard/admin', 'Admin']].filter(Boolean);
+  const links = pages[area].filter(([to]) => area !== 'region' || manages || !['/applications', '/payments'].includes(to));
+  const more = (morePages[area] ?? []).filter(([, , , job]) => !job || can(job));
 
   const under = to => path === base + to || (to && path.startsWith(`${base}${to}/`));
   const inMore = under('/more') || more.some(([to]) => under(to));

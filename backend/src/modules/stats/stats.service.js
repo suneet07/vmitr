@@ -6,8 +6,9 @@ const kinds = ['new', 'repeat', 'introduction'];
    The split by kind needs three members in every used kind, because one hidden kind could be found by subtraction. */
 export async function business(who, range) {
   const row = await model.business(who, range);
-  if (!who.member && row.people < 3) return { open: false, split: false, kinds };
-  const split = Boolean(who.member) || kinds.every(kind => row[`${kind}_people`] === 0 || row[`${kind}_people`] >= 3);
+  const hidden = !who.member && (row.people < 3 || (who.chapters && await model.hasSmallGroup(who.chapters, range)));
+  if (hidden) return { open: false, split: false, kinds };
+  const split = Boolean(who.member) || (!who.chapters && kinds.every(kind => row[`${kind}_people`] === 0 || row[`${kind}_people`] >= 3));
   const amounts = split ? Object.fromEntries(kinds.map(kind => [kind, row[kind]])) : {};
   return { open: true, split, kinds, total: row.total, ...amounts };
 }

@@ -3,16 +3,19 @@
 import { useState } from 'react';
 import { savePicture } from '@/app/(members)/actions/member';
 
+const sizes = { photo: 480, logo: 480, gallery: 1000 }; /* the longest edge, in pixels */
+
 /* Makes the chosen picture small in the browser before sending it, so phone photos upload quickly */
-async function shrink(file, square) {
+async function shrink(file, which) {
+  const square = which === 'photo';
   const image = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
   const edge = Math.min(image.width, image.height);
-  const scale = Math.min(1, 480 / (square ? edge : Math.max(image.width, image.height)));
+  const scale = Math.min(1, sizes[which] / (square ? edge : Math.max(image.width, image.height)));
   canvas.width = Math.round((square ? edge : image.width) * scale);
   canvas.height = Math.round((square ? edge : image.height) * scale);
   canvas.getContext('2d').drawImage(image, (canvas.width - image.width * scale) / 2, (canvas.height - image.height * scale) / 2, image.width * scale, image.height * scale);
-  return new Promise(resolve => canvas.toBlob(resolve, square ? 'image/jpeg' : 'image/png', 0.86));
+  return new Promise(resolve => canvas.toBlob(resolve, which === 'logo' ? 'image/png' : 'image/jpeg', 0.82));
 }
 
 export default function Picture({ which, label, children }) {
@@ -23,7 +26,7 @@ export default function Picture({ which, label, children }) {
     if (!file) return;
     setState('Saving…');
     try {
-      const { error } = await savePicture(which, await shrink(file, which === 'photo'));
+      const { error } = await savePicture(which, await shrink(file, which));
       setState(error ?? 'Saved');
     } catch {
       setState('That picture could not be used. Please try a JPG or PNG.');

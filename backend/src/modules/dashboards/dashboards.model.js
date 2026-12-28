@@ -36,8 +36,8 @@ export const quietMembers = chapterId => sql`
   where missed >= 2 or idle order by missed desc, name limit 12`;
 
 /* The admin's page */
-export const chapters = ({ from, to }) => sql`
-  select c.name, c.slug, (select count(*)::int from members where chapter_id = c.id and status = 'active') as members,
+export const chapters = ({ from, to }, only) => sql`
+  select c.id, c.name, c.slug, (select count(*)::int from members where chapter_id = c.id and status = 'active') as members,
     (select count(*)::int from referrals where chapter_id = c.id and given_on between ${from} and ${to}) as referrals,
     (select count(*)::int from one_to_ones where chapter_id = c.id and met_on between ${from} and ${to}) as meets,
     (select count(*)::int from visitors v join meetings m on m.id = v.meeting_id
@@ -45,7 +45,7 @@ export const chapters = ({ from, to }) => sql`
     (select round(100.0 * count(*) filter (where a.mark in ('present', 'late', 'substitute')) / nullif(count(*), 0))::int
       from attendance a join meetings m on m.id = a.meeting_id
       where m.chapter_id = c.id and m.status = 'submitted' and m.held_on between ${from} and ${to}) as attendance
-  from chapters c where c.active order by c.name`;
+  from chapters c where c.active ${only ? sql`and c.id in ${sql(only)}` : sql``} order by c.name`;
 
 export const renewals = () => sql`
   select m.id, m.name, m.phone, m.renews_on, c.name as chapter from members m left join chapters c on c.id = m.chapter_id

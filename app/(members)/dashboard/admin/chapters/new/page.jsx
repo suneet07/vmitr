@@ -1,9 +1,8 @@
 import ChapterForm from '@/components/app/ChapterForm';
-import { requireAdmin } from '@/lib/app/auth';
+import { load } from '@/lib/app/api';
 
 export const metadata = { title: 'Create a chapter' };
 
 export default async function NewChapter() {
-  await requireAdmin();
-  return <ChapterForm />;
+  return <ChapterForm {...await load('/admin/chapters/options')} />;
 }
