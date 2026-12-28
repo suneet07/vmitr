@@ -1,6 +1,7 @@
 import { addHours, assignCourse, saveTopic, unassignCourse } from '../../../../actions/care';
 import { Card, Empty, Field, PageHead, Reach, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import Table from '@/components/app/Table';
 import { at, load } from '@/lib/app/api';
 import { day, jobNames, learningKinds, longDay, today } from '@/lib/app/format';
 
@@ -35,7 +36,7 @@ export default async function Education({ params }) {
         <Field label="Date"><input type="date" name="learned_on" required max={today()} defaultValue={today()} /></Field>
         {tick}
       </Form></Card>
-      <Card title="Learning in the last six months, fewest hours first"><div className="table"><table><thead><tr><th>Member</th><th className="num">Hours</th><th>Last entry</th></tr></thead><tbody>{people.map(person => <tr key={person.id}><td>{person.name}</td><td className="num">{person.hours}</td><td>{day(person.last) || '–'}</td></tr>)}</tbody></table></div></Card>
+      <Card title="Learning in the last six months, fewest hours first"><Table><thead><tr><th>Member</th><th className="num">Hours</th><th>Last entry</th></tr></thead><tbody>{people.map(person => <tr key={person.id}><td>{person.name}</td><td className="num">{person.hours}</td><td>{day(person.last) || '–'}</td></tr>)}</tbody></Table></Card>
     </>
   );
 }

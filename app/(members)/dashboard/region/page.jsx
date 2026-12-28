@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Card, Empty, PageHead, Tag } from '@/components/app/Bits';
 import { waitingIn } from '@/components/app/Health';
 import Overview, { PeriodPick } from '@/components/app/Overview';
+import Table from '@/components/app/Table';
 import { load } from '@/lib/app/api';
 import { day, healthNames, number, plural, stageNames } from '@/lib/app/format';
 
@@ -26,11 +27,11 @@ export default async function Region({ searchParams }) {
       <PageHead title={title}><PeriodPick base="/dashboard/region" period={period} periods={periods} /></PageHead>
       <Overview numbers={overview} period={period} titles={{ referrals: 'Referrals given', visitors: 'Visitors who came' }} step={step} />
       <Card title="Chapters">
-        <div className="table"><table><thead><tr><th>Chapter</th><th>Health</th><th className="num">Members</th><th className="num">Referrals</th><th className="num">Visitors</th><th className="num">Attendance</th><th>Waiting</th></tr></thead>
+        <Table><thead><tr><th>Chapter</th><th>Health</th><th className="num">Members</th><th className="num">Referrals</th><th className="num">Visitors</th><th className="num">Attendance</th><th>Waiting</th></tr></thead>
           <tbody>{chapters.map(row => (
             <tr key={row.id}><td><Link href={`/dashboard/chapter/${row.slug}`}>{row.name}</Link>{row.stage !== 'running' && <><br /><small>{stageNames[row.stage]}{row.starts_on && `, starts ${day(row.starts_on)}`}</small></>}</td>
               <td><Tag kind={row.health.level}>{row.health.score} · {healthNames[row.health.level]}</Tag></td><td className="num">{number(row.members)}</td><td className="num">{number(row.referrals)}</td><td className="num">{number(row.visitors)}</td><td className="num">{row.attendance === null ? '–' : `${row.attendance}%`}</td><td>{waitingIn(row.waiting) || '–'}</td></tr>
-          ))}</tbody></table></div>
+          ))}</tbody></Table>
       </Card>
     </>
   );

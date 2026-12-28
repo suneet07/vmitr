@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card, Empty, News, PageHead, Tabs, Tag } from '@/components/app/Bits';
+import Table from '@/components/app/Table';
 import { load } from '@/lib/app/api';
 import { businessKind, day, rupees } from '@/lib/app/format';
 
@@ -17,7 +18,7 @@ export default async function Business({ searchParams }) {
       <Tabs items={[{ href: '/dashboard/business', label: 'Received by you', on: !thanks }, { href: '/dashboard/business?view=thanks', label: 'Thanks to you', on: thanks }]} />
       <Card>
         {rows.length ? (
-          <div className="table"><table>
+          <Table>
             <thead><tr><th>Date</th><th>{thanks ? 'Member' : 'Thanks to'}</th><th>Kind</th>{!thanks && <><th className="num">Amount</th><th><span className="unseen">Change</span></th></>}</tr></thead>
             <tbody>{rows.map(row => (
               <tr key={row.id}>
@@ -25,7 +26,7 @@ export default async function Business({ searchParams }) {
                 {!thanks && <><td className="num">{rupees(row.amount)}</td><td className="num">{row.meeting_id ? <small>Closed</small> : <Link href={`/dashboard/add/business?id=${row.id}`}>Change</Link>}</td></>}
               </tr>
             ))}</tbody>
-          </table></div>
+          </Table>
         ) : thanks
           ? <Empty href="/dashboard/add/referral" label="Give a referral">When your referral brings a member work, their thanks appear here.</Empty>
           : <Empty href="/dashboard/add/business" label="Record business">Record the work that came through your chapter. Only you can see the amounts.</Empty>}
