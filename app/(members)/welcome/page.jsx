@@ -11,7 +11,7 @@ export const metadata = { title: 'Choose a password', referrer: 'no-referrer' };
 export default async function Welcome({ searchParams }) {
   const { key } = await searchParams;
   const member = await find('/auth/invitation', { key: typeof key === 'string' ? key : '' });
-  if (!member) return <Door title="This link no longer works"><p>It may have expired or been used already. Please ask Vmitr for a new one, or <Link className="text-link" href="/sign-in">sign in</Link> if you have a password.</p></Door>;
+  if (!member) return <Door title="This link no longer works"><p>It may have expired or been used already. Please ask Vmitr for a new one, or <Link className="text-link" href="/sign-in">log in</Link> if you have a password.</p></Door>;
   return (
     <Door title={`Welcome, ${member.name.split(' ')[0]}`}>
       <p className="quiet">You will sign in with {member.email}.</p>
