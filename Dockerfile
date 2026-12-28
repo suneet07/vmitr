@@ -6,6 +6,8 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # These two are built into the website; the address is only known inside Docker
 ENV NEXT_PUBLIC_SUPABASE_URL=http://backend:9999 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local NEXT_TELEMETRY_DISABLED=1
+# Says on every member page that the details are made up
+ENV TEST_COPY=1
 RUN npm run build
 EXPOSE 3000
 CMD ["npm", "start"]

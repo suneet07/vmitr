@@ -58,7 +58,7 @@ export default function Home() {
 
       <section className="about" id="about">
         <p className="statement wrap">Where your meetups convert into businesses and friendship drives growth.</p>
-        <div className="chapter"><Photo name="chapter" alt="Members of the Vmitr Aarambh chapter, North West Delhi" sizes="100vw" /></div>
+        <div className="chapter"><Photo name="chapter" alt="Members of the Vmitr Arambh chapter, North West Delhi" sizes="100vw" /></div>
         <div className="belief wrap">
           <p>Vmitr is a referral marketing company. We believe in the power of collaboration to drive success.</p>
           <Pills items={benefits} />

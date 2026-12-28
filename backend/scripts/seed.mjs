@@ -32,8 +32,9 @@ if ((await sql`select from members limit 1`).length) {
 
 const categories = Object.fromEntries((await sql`select name, id from categories`).map(row => [row.name, row.id]));
 const today = new Date(`${daysAgo(0)}T00:00:00Z`).getUTCDay();
-const [north] = await sql`insert into chapters ${sql({ name: 'Arambh', slug: 'arambh', area: 'North Delhi', meeting_day: (today + 6) % 7, meeting_time: '08:00', venue: 'Test Hall, Example Road' })} returning id`;
-const [south] = await sql`insert into chapters ${sql({ name: 'Shubarambh', slug: 'shubarambh', area: 'South Delhi', meeting_day: 5, meeting_time: '18:30', venue: 'Sample Banquet, Demo Street' })} returning id`;
+/* The two chapters and what they offer are Vmitr's own, from vmitr.com. The meeting days, times and venues are made up. */
+const [north] = await sql`insert into chapters ${sql({ name: 'Arambh', slug: 'arambh', area: 'North West Delhi', meeting_day: (today + 6) % 7, meeting_time: '08:00', venue: 'Test Hall, Example Road' })} returning id`;
+const [south] = await sql`insert into chapters ${sql({ name: 'Shubarambh', slug: 'shubarambh', meeting_day: 5, meeting_time: '18:30', venue: 'Sample Banquet, Demo Street' })} returning id`;
 
 async function add(name, values) {
   const { data, error } = admin ? await admin.createUser({ email: values.email, password, email_confirm: true }) : {};
@@ -80,7 +81,11 @@ await sql`update members set card_public = true where id in ${sql([asha, bharat,
 await sql`update members set joined_on = ${daysAgo(20)} where id = ${isha}`;
 await sql`delete from attendance a using meetings m where m.id = a.meeting_id and a.member_id = ${isha} and m.held_on < ${daysAgo(20)}`;
 await sql`insert into jobs ${sql([{ member_id: esha, job: 'joining' }, { member_id: farhan, job: 'growth' }, { member_id: gita, job: 'page' }])}`;
-await sql`update chapters set about = 'We are a made-up chapter for trying things out. We meet every week, share what we need and help each other find customers.' where id = ${north.id}`;
+const about = {
+  [north.id]: 'For individuals and small business owners looking to build a strong foundation in referral marketing and professional networking.\n\nMembers get the referral dashboard, a basic marketing toolkit, offline meetups and networking events, community webinars and seminars, a place in the member directory, the WhatsApp group and a monthly business insights newsletter.',
+  [south.id]: 'For agencies and professional marketers who need full-scale tools and elevated support to scale their referral performance.\n\nMembers get everything in Arambh, plus advanced analytics, a dedicated account manager, priority offline meetups and VIP events, a premium marketing suite, business spotlight and featured listings, 1-on-1 business consultation and priority customer support.',
+};
+for (const [id, text] of Object.entries(about)) await sql`update chapters set about = ${text} where id = ${id}`;
 await sql`insert into fees ${sql([{ kind: 'joining', years: 1, amount: 1000 }, { kind: 'joining', years: 2, amount: 1800 }, { kind: 'renewal', years: 1, amount: 900 }, { kind: 'renewal', years: 2, amount: 1700 }, { kind: 'late', years: 1, amount: 100 }])}`;
 const person = (name, key, index) => ({ name, company: `${name.split(' ')[1]} Test Works`, email: `${key}@example.com`, phone: `+9160000000${String(index).padStart(2, '0')}`, about: 'A made-up business that wants to join.', chapter_id: north.id });
 await one('applications', { ...person('Lata Applicant', 'lata', 1), category_id: categories.Architect, referred_by: dev, track_code: 'test-application-lata' });

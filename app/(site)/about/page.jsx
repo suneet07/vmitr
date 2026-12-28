@@ -63,7 +63,7 @@ export default function About() {
         </div>
       </section>
 
-      <div className="chapter alone"><Photo name="chapter" alt="Members of the Vmitr Aarambh chapter, North West Delhi" sizes="100vw" /></div>
+      <div className="chapter alone"><Photo name="chapter" alt="Members of the Vmitr Arambh chapter, North West Delhi" sizes="100vw" /></div>
 
       <Ways />
 

@@ -13,6 +13,9 @@ export const metadata = {
 
 export const viewport = { themeColor: '#ffffff' };
 
+/* Shown on every page of a test copy, so nobody takes its made-up details for real ones. Never on the live site. */
+const testCopy = process.env.TEST_COPY === '1' && process.env.VERCEL_ENV !== 'production';
+
 export default function MembersLayout({ children }) {
-  return <html lang="en" className={geist.variable}><body>{children}<Pwa /></body></html>;
+  return <html lang="en" className={geist.variable}><body>{testCopy && <p className="test-copy">Test copy: the members, meeting details and prices here are made up.</p>}{children}<Pwa /></body></html>;
 }

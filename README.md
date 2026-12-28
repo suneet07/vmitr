@@ -87,7 +87,7 @@ Without signing in, try `/chapters/arambh`, `/visit/arambh` and `/apply/arambh`.
 
 Press Ctrl+C to stop. Your changes are still there next time. `docker compose down -v` deletes them, so the next start is fresh.
 
-**What is made up or simulated here:** every person, chapter detail and price. Payments use a "Pretend to pay" button. Emails are written to Admin, More, Email log and go nowhere; the same page has a button for the daily reminders. The helper gives suggestions but answers no questions, unless you set `ANTHROPIC_API_KEY`.
+**What is made up or simulated here:** every person, meeting detail and price. The two chapters and what they offer come from vmitr.com. A line on top of every page says that it is a test copy (`TEST_COPY`). Payments use a "Pretend to pay" button. Emails are written to Admin, More, Email log and go nowhere; the same page has a button for the daily reminders. The helper gives suggestions but answers no questions, unless you set `ANTHROPIC_API_KEY`.
 
 Everything stays on your computer. Do not put real members in it: the passwords in `compose.yaml` are examples.
 
