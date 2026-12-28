@@ -19,7 +19,7 @@ export default async function SignIn() {
   return (
     <Door title="Welcome back">
       <p className="quiet">Log in to your Vmitr account.</p>
-      <Form action={signIn} submit="Login">
+      <Form action={signIn} submit="Login" working="Logging in…">
         <Field label="Email address"><input name="email" type="email" autoComplete="username" required /></Field>
         <Field label="Password"><input name="password" type="password" autoComplete="current-password" required /></Field>
       </Form>

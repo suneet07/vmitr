@@ -18,7 +18,7 @@ export default async function Region({ searchParams }) {
   const late = chapters.find(row => row.waiting.late_meetings);
   const weakest = chapters.toSorted((a, b) => a.health.score - b.health.score)[0];
   const step = applications
-    ? { big: plural(applications, 'open application'), text: 'You make the final decision after the chapter’s recommendation.', href: '/dashboard/region/applications', label: 'Look at them' }
+    ? { big: `${plural(applications, 'application')} to decide`, text: 'You make the final decision after the chapter’s recommendation.', href: '/dashboard/region/applications', label: 'Look at them' }
     : late
       ? { big: `${late.name} has not submitted a meeting`, text: 'Ask the meeting lead to finish it.', href: `/dashboard/chapter/${late.slug}/meetings`, label: 'See its meetings' }
       : { big: `${weakest.name} needs you most`, text: weakest.health.next?.advice ?? 'Every part of its health score is full.', href: '/dashboard/region/health', label: 'See the health scores' };

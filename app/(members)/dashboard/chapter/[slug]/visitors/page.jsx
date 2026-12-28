@@ -6,7 +6,7 @@ import Form from '@/components/app/Form';
 import { siteUrl } from '@/lib/app/address';
 import { at, load } from '@/lib/app/api';
 import { accessTo } from '@/lib/app/auth';
-import { day, longDay, time, visitorStatus } from '@/lib/app/format';
+import { day, longDay, time, today, visitorStatus } from '@/lib/app/format';
 
 export const metadata = { title: 'Chapter visitors' };
 
@@ -18,7 +18,9 @@ export default async function ChapterVisitors({ params, searchParams }) {
   const base = `/dashboard/chapter/${slug}/visitors`;
   const total = key => counts.find(row => row.status === key)?.count ?? 0;
   const hosts = access.jobs.includes('visitors') && !access.view_only;
-  const reminder = row => (row.status === 'attended' ? `Hello ${row.name}, thank you for visiting the ${chapter.name} chapter of Vmitr. How did you find the meeting?` : row.status === 'missed' ? `Hello ${row.name}, we missed you at the Vmitr meeting. Would you like to come to the next one?` : `Hello ${row.name}, we look forward to seeing you at the Vmitr meeting on ${longDay(row.held_on)}, ${time(row.start_time)}, ${row.venue}. Please bring your visiting cards.`);
+  const choices = [...meetings].reverse();
+  const coming = choices.find(item => item.held_on >= today());
+  const reminder = row => (row.status === 'joined' ? `Hello ${row.name}, welcome to the ${chapter.name} chapter of Vmitr. We are glad you joined.` : row.status === 'attended' ? `Hello ${row.name}, thank you for visiting the ${chapter.name} chapter of Vmitr. How did you find the meeting?` : row.status === 'missed' ? `Hello ${row.name}, we missed you at the Vmitr meeting. Would you like to come to the next one?` : `Hello ${row.name}, ${row.held_on < today() ? 'thank you for your interest in' : 'we look forward to seeing you at'} the Vmitr meeting on ${longDay(row.held_on)}, ${time(row.start_time)}, ${row.venue}. Please bring your visiting cards.`);
   return (
     <>
       <PageHead title="Visitors"><CopyButton text={`${siteUrl}/visit/${slug}`} label="Copy the booking link" /></PageHead>
@@ -41,7 +43,7 @@ export default async function ChapterVisitors({ params, searchParams }) {
           <Field label="Type of business"><input name="business_type" maxLength={100} /></Field>
           <Field label="Email address"><input name="email" type="email" /></Field>
           <Field label="Invited by"><select name="invited_by"><option value="">No one in particular</option>{members.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-          <Field label="Meeting" wide><select name="meeting" required>{[...meetings].reverse().map(item => <option key={item.id} value={item.id}>{longDay(item.held_on)}</option>)}</select></Field>
+          <Field label="Meeting" wide><select name="meeting" required defaultValue={coming?.id}>{choices.map(item => <option key={item.id} value={item.id}>{longDay(item.held_on)}</option>)}</select></Field>
         </Form>
       </Card>}
     </>

@@ -26,8 +26,8 @@ export async function forChapter(chapter, chosen) {
 
 export async function forAdmin(chosen) {
   const period = readPeriod(chosen);
-  const [overview, chapters, requests, renewals, people] = await Promise.all([
-    stats.overview({}, period), model.chapters(period), changeRequests.waiting(), model.renewals(), model.people(),
+  const [overview, chapters, requests, renewals, people, waiting] = await Promise.all([
+    stats.overview({}, period), model.chapters(period), changeRequests.waiting(), model.renewals(), model.people(), model.waiting(),
   ]);
-  return { period, periods, overview, chapters, requests, renewals, people };
+  return { period, periods, overview, chapters, requests, renewals, people, waiting };
 }

@@ -27,7 +27,7 @@ export default async function Referrals({ searchParams }) {
                   <p>{given ? 'For' : 'From'} {row.other} on {day(row.given_on)} · {heat[row.heat]}{row.own_need && ` · ${given ? 'Your own need' : 'Needs it personally'}`}</p>
                   {row.note && <p>{row.note}</p>}
                   {row.introduced && <p>Already done: {row.introduced}</p>}
-                  {!given && <p>{[row.contact_phone && phoneText(row.contact_phone), row.contact_email].filter(Boolean).join(' · ')}</p>}
+                  {(row.contact_phone || row.contact_email) && <p>{[row.contact_phone && phoneText(row.contact_phone), row.contact_email].filter(Boolean).join(' · ')}</p>}
                 </div>
                 {given ? (
                   <>
@@ -38,7 +38,8 @@ export default async function Referrals({ searchParams }) {
                   <>
                     <Reach phone={row.contact_phone} name={row.contact_name} text={`Hello ${row.contact_name}, I am ${me.name}${me.company ? ` from ${me.company}` : ''}. ${row.other} gave me your number.`} />
                     <AutoSave action={moveReferral} name="status" value={row.status} options={referralStatus} hidden={{ id: row.id }} label={`Status of ${row.contact_name}`} />
-                    {row.status === 'won' && <Link className="btn plain small" href={`/dashboard/add/business?referral=${row.id}`}>Record business</Link>}
+                    {row.recorded && <Tag kind="won">Business recorded</Tag>}
+                    {row.status === 'won' && <Link className="btn plain small" href={`/dashboard/add/business?referral=${row.id}`}>{row.recorded ? 'Add more business' : 'Record business'}</Link>}
                   </>
                 )}
               </li>

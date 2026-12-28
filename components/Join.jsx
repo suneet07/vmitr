@@ -22,7 +22,7 @@ export default function Join() {
       <div className="wrap">
         <h2>How to become a member</h2>
         <div className="path" ref={box}>
-          <svg className="thread" aria-hidden="true"><path /><circle r="13" /></svg>
+          <svg className="thread" aria-hidden="true"><path /><circle cx="0" cy="0" r="13" /></svg>
           <ol>
             {joining.map(({ photo, alt, title, text }) => (
               <li key={title}>

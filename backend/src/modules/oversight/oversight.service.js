@@ -1,6 +1,4 @@
-import { today } from '../../../../shared/format.js';
-import { isDate } from '../../utils/checks.js';
-import { periods, readPeriod } from '../../utils/dates.js';
+import { periods, readPeriod, readRange } from '../../utils/dates.js';
 import * as dashboards from '../dashboards/dashboards.model.js';
 import * as stats from '../stats/stats.service.js';
 import * as teams from '../teams/teams.service.js';
@@ -47,9 +45,8 @@ export async function applications(me) {
   return chapters.length ? model.applications(chapters.map(chapter => chapter.id)) : [];
 }
 
-export async function money(me, { from, to }) {
-  const usual = readPeriod('year');
-  const range = { from: isDate(from) ? from : usual.from, to: isDate(to) ? to : today() };
+export async function money(me, query) {
+  const range = readRange(query, 'year');
   const chapters = await managed(me);
   return { range, rows: chapters.length ? await model.money(chapters.map(chapter => chapter.id), range) : [] };
 }

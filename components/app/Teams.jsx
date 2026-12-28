@@ -10,7 +10,7 @@ export default function Teams({ chapters, change }) {
     <>
       <PageHead title="Chapter teams"><span className="quiet">{plural(vacant, 'vacant job')}</span></PageHead>
       {chapters.length ? chapters.map(({ slug, name, jobs }) => (
-        <Card key={slug} title={name} action={<Link href={`/dashboard/chapter/${slug}/team`}>{change ? 'Change the team' : 'Open the team'}</Link>}>
+        <Card key={slug} className="even" title={name} action={<Link href={`/dashboard/chapter/${slug}/team`}>{change ? 'Change the team' : 'Open the team'}</Link>}>
           <Table><thead><tr><th>Job</th><th>Who</th><th>Training</th><th /></tr></thead><tbody>{jobs.flatMap(({ job, people }) => (people.length
             ? people.map(person => <tr key={job + person.id}><td>{jobNames[job]}</td><td>{person.name}</td><td><Trained person={person} /></td><td><Reach phone={person.phone} name={person.name} /></td></tr>)
             : [<tr key={job}><td>{jobNames[job]}</td><td><Tag kind="waiting">Vacant</Tag></td><td>–</td><td /></tr>]))}</tbody></Table>

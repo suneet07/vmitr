@@ -1,6 +1,6 @@
-import { day, paymentMethods, rupees, today } from '../../../../shared/format.js';
+import { day, paymentMethods, rupees } from '../../../../shared/format.js';
 import { isDate } from '../../utils/checks.js';
-import { readPeriod } from '../../utils/dates.js';
+import { readRange } from '../../utils/dates.js';
 import { Invalid, NotFound } from '../../utils/errors.js';
 import { record } from '../activity/activity.service.js';
 import * as fees from '../fees/fees.service.js';
@@ -9,11 +9,9 @@ import { memberOf } from '../members/members.service.js';
 import * as payments from '../payments/payments.service.js';
 import * as model from './chapter-money.model.js';
 
-const rangeOf = ({ from, to }) => ({ from: isDate(from) ? from : readPeriod('year').from, to: isDate(to) ? to : today() });
-
 /* What the treasurer sees: only this chapter's payments, and never the members' own business */
 export async function show(chapter, query) {
-  const range = rangeOf(query);
+  const range = readRange(query, 'year');
   const [due, received, total, renewals, book, lengths] = await Promise.all([
     model.due(chapter.id), model.received(chapter.id, range), model.total(chapter.id, range), model.renewals(chapter.id), model.book(chapter.id),
     fees.choices(chapter.id, 'renewal'),

@@ -3,12 +3,14 @@
 import { startTransition, useActionState, useContext, useEffect, useRef } from 'react';
 import { smsTo, whatsappTo } from '@/lib/app/format';
 import CopyButton from './CopyButton';
+import Sure from './Sure';
 import { ViewOnly } from './ViewOnly';
 import WhatsAppIcon from '../WhatsAppIcon';
 
 /* A form that keeps what was typed when something needs fixing, and shows the answer in place.
-   `clear` empties it after a success; `confirm` asks once more before sending. */
-export default function Form({ action, children, submit, className = 'form', clear, quiet, tone = '' }) {
+   `clear` empties it after a success, for forms that add something; `confirm` asks once more before sending, and
+   holds the words for that second button; `working` is what the button says meanwhile. */
+export default function Form({ action, children, submit, className = 'form', clear, quiet, tone = '', confirm, working = 'Saving…' }) {
   const [state, send, busy] = useActionState(action, {});
   const locked = useContext(ViewOnly);
   const form = useRef(null);
@@ -25,12 +27,16 @@ export default function Form({ action, children, submit, className = 'form', cle
     startTransition(() => send(data));
   };
 
+  /* Someone who may only look has nothing to add, so the empty form and its card are left out (see members.css) */
+  if (locked && clear) return <span className="no-form" hidden />;
   if (locked) return <fieldset className={`${className} locked`} disabled>{children}</fieldset>;
 
   return (
     <form ref={form} className={className} onSubmit={submitted} aria-busy={busy}>
       {children}
-      {submit && <button className={`btn ${tone}`} disabled={busy}>{busy ? 'Saving…' : submit}</button>}
+      {submit && (confirm
+        ? <Sure className={`btn ${tone}`} yes={busy ? working : confirm} disabled={busy}>{submit}</Sure>
+        : <button className={`btn ${tone}`} disabled={busy}>{busy ? working : submit}</button>)}
       {state.error && <p ref={answer} className="wrong" role="alert" tabIndex={-1}>{state.error}</p>}
       {state.done && !quiet && <p className="right" role="status">{state.done}</p>}
       {state.share && (

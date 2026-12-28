@@ -1,6 +1,6 @@
 import { businessKind, day, goalKinds, heat, memberStatus, phoneText, referralStatus, visitorStatus } from '../../../../shared/format.js';
 import { isDate } from '../../utils/checks.js';
-import { readPeriod } from '../../utils/dates.js';
+import { readRange } from '../../utils/dates.js';
 import { NotFound } from '../../utils/errors.js';
 import * as categories from '../categories/categories.model.js';
 import * as goals from '../goals/goals.model.js';
@@ -153,8 +153,7 @@ const reports = {
 
 export async function show(chapter, query) {
   const kind = Object.hasOwn(reports, query.report ?? '') ? query.report : 'attendance';
-  const usual = readPeriod('half');
-  const range = { from: isDate(query.from) ? query.from : usual.from, to: isDate(query.to) ? query.to : usual.to };
+  const range = readRange(query, 'half');
   const { title, note, undated, columns, rows } = reports[kind];
   return {
     kinds: Object.entries(reports).map(([key, report]) => ({ key, title: report.title })),

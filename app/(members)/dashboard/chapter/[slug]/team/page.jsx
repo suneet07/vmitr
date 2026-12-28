@@ -20,7 +20,7 @@ export default async function Team({ params }) {
           <div className="who"><h3>{jobNames[job]}</h3><p>{work[0].toUpperCase() + work.slice(1)}</p></div>
           <div className="holders">{holders.length ? holders.map(person => (
             <div key={person.id}><span>{person.name}<br /><small>Training: <Trained person={person} /></small></span><Reach phone={person.phone} name={person.name} />
-              {access.above && <Form action={changeJob} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="chapter" value={slug} /><input type="hidden" name="job" value={job} /><input type="hidden" name="member" value={person.id} /><input type="hidden" name="step" value="remove" /></Form>}</div>
+              {access.above && <Form action={changeJob} className="buttons" submit="Remove" confirm="Yes, remove" tone="plain small" quiet><input type="hidden" name="chapter" value={slug} /><input type="hidden" name="job" value={job} /><input type="hidden" name="member" value={person.id} /><input type="hidden" name="step" value="remove" /></Form>}</div>
           )) : <Tag kind="waiting">Vacant</Tag>}</div>
         </li>
       ))}</ul></Card>

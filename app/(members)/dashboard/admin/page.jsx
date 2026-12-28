@@ -11,14 +11,18 @@ export const metadata = { title: 'Admin' };
 
 export default async function Admin({ searchParams }) {
   const { period: chosen, done } = await searchParams;
-  const { period, periods, overview, chapters, requests, renewals, people } = await load('/admin/dashboard', { period: chosen });
+  const { period, periods, overview, chapters, requests, renewals, people, waiting } = await load('/admin/dashboard', { period: chosen });
   const step = !chapters.length
     ? { big: 'Add a chapter', text: 'Members join a chapter, so start there.', href: '/dashboard/admin/chapters/new', label: 'Create the first chapter' }
     : requests.length
       ? { big: `${plural(requests.length, 'request')} to answer`, text: 'Members are waiting for an answer about their details.', href: '#requests', label: 'Answer them' }
-      : people.waiting
-        ? { big: `${plural(people.waiting, 'member has', 'members have')} not signed in`, text: 'These members have not opened their account yet.', href: '/dashboard/admin/members?show=waiting', label: 'Send their links' }
-        : { big: plural(people.active, 'member'), text: 'Nothing is waiting for you.', href: '/dashboard/admin/members/new', label: 'Add a member' };
+      : waiting.applications
+        ? { big: `${plural(waiting.applications, 'application')} to decide`, text: 'These people are waiting for an answer.', href: '/dashboard/admin/applications', label: 'Look at them' }
+        : people.waiting
+          ? { big: `${plural(people.waiting, 'member has', 'members have')} not signed in`, text: 'These members have not opened their account yet.', href: '/dashboard/admin/members?show=waiting', label: 'Send their links' }
+          : waiting.payments
+            ? { big: `${plural(waiting.payments, 'payment')} still open`, text: 'Send a reminder, or record the ones paid in cash, by UPI, bank or cheque.', href: '/dashboard/admin/payments', label: 'See the payments' }
+            : { big: plural(people.active, 'member'), text: 'Nothing is waiting for you.', href: '/dashboard/admin/members/new', label: 'Add a member' };
   return (
     <>
       <PageHead title="All of Vmitr"><PeriodPick base="/dashboard/admin" period={period} periods={periods} /></PageHead>

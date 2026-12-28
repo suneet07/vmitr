@@ -1,9 +1,9 @@
-import { day, paymentMethods, plural, today } from '../../../../shared/format.js';
+import { day, paymentMethods, plural } from '../../../../shared/format.js';
 import { roleIn } from '../../../../shared/roles.js';
 import { transaction } from '../../config/database.js';
 import { env, onlinePayments } from '../../config/env.js';
 import { isDate } from '../../utils/checks.js';
-import { readPeriod } from '../../utils/dates.js';
+import { readRange } from '../../utils/dates.js';
 import { AppError, Invalid, NotFound } from '../../utils/errors.js';
 import * as chapters from '../chapters/chapters.model.js';
 import * as fees from '../fees/fees.service.js';
@@ -143,10 +143,8 @@ export async function renewAtUsualPrice(me, member, { years, method, reference }
 
 /* For Vmitr admins */
 
-const rangeOf = ({ from, to }) => ({ from: isDate(from) ? from : readPeriod('half').from, to: isDate(to) ? to : today() });
-
 export async function list(query) {
-  const range = rangeOf(query);
+  const range = readRange(query, 'half');
   const paid = query.show === 'paid';
   const [rows, sum] = await Promise.all([paid ? model.received(range) : model.due(), model.sums(range)]);
   return { rows, sum, range, ...ways };

@@ -1,4 +1,5 @@
 import { addDays, today } from '../../../shared/format.js';
+import { isDate } from './checks.js';
 
 /* The same day some years later. 29 February becomes 28 February. */
 export const addYears = (date, years) => {
@@ -32,4 +33,10 @@ export function readPeriod(value) {
       label: key === 'month' ? 'same days last month' : `the ${back + 1} months before`,
     },
   };
+}
+
+/* Two dates somebody typed. A missing or impossible one gets the usual value, and two in the wrong order change places. */
+export function readRange({ from, to }, usual) {
+  const [first, last] = [isDate(from) ? from : readPeriod(usual).from, isDate(to) ? to : today()];
+  return first <= last ? { from: first, to: last } : { from: last, to: first };
 }

@@ -26,5 +26,5 @@ export default function Health({ chapters }) {
 
 /* What is waiting in a chapter, in words */
 export const waitingIn = ({ late_meetings: meetings, applications, late_renewals: renewals }) => [
-  meetings && `${plural(meetings, 'meeting')} not submitted`, applications && plural(applications, 'open application'), renewals && plural(renewals, 'late renewal'),
+  meetings && `${plural(meetings, 'meeting')} not submitted`, applications && `${plural(applications, 'application')} to decide`, renewals && plural(renewals, 'late renewal'),
 ].filter(Boolean).join(', ');

@@ -10,7 +10,7 @@ export const Papers = ({ rows, chapter, editing }) => (rows.length ? <ul classNa
     <div className="who"><h3>{row.title}</h3>{row.about && <p>{row.about}</p>}<p>{[row.chapter ?? 'All of Vmitr', row.file_name && `${row.file_name}, ${size(row.size)}`].filter(Boolean).join(' · ')}</p></div>
     {row.audience === 'leaders' && <Tag>Leaders only</Tag>}
     {row.link ? <a className="btn plain small" href={row.link} target="_blank" rel="noopener nofollow">Open the link</a> : <a className="btn plain small" href={`/dashboard/library/${row.id}/file`}>Download</a>}
-    {editing && <Form action={removePaper} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="id" value={row.id} />{chapter && <input type="hidden" name="chapter" value={chapter} />}</Form>}
+    {editing && <Form action={removePaper} className="buttons" submit="Remove" confirm="Yes, remove it" tone="plain small" quiet><input type="hidden" name="id" value={row.id} />{chapter && <input type="hidden" name="chapter" value={chapter} />}</Form>}
   </li>
 ))}</ul> : <Empty>Nothing here yet.</Empty>);
 

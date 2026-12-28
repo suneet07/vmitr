@@ -55,3 +55,8 @@ export const people = async () => (await sql`
   select (count(*) filter (where status = 'active'))::int as active,
     (count(*) filter (where status = 'active' and auth_id is null))::int as waiting
   from members`)[0];
+
+/* Applications without a decision, and payments that have not arrived */
+export const waiting = async () => (await sql`
+  select (select count(*)::int from applications where status in ('new', 'recommended')) as applications,
+    (select count(*)::int from payments where status = 'due') as payments`)[0];
