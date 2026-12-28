@@ -113,3 +113,29 @@ test('five wrong passwords close an address for a while, and a new password open
   assert.equal((await guest.post('/auth/password', { key: keyOf(share.href), consent: 'yes', ...newPassword })).status, 200);
   assert.equal((await enter(newPassword.password)).status, 200);
 });
+
+test('anyone signed in can change their own password, with the current one', async () => {
+  for (const values of [{ chapter }, { chapter, jobs: ['head'] }, { is_admin: true }]) {
+    const person = await addMember(`Changer ${Object.keys(values).join(' ')}`, values);
+    const change = body => person.put('/me/password', { current: password, ...newPassword, ...body });
+    assert.match((await change({ current: 'wrong password' })).body.error, /current password is not right/);
+    assert.match((await change({ again: 'something else entirely' })).body.error, /not the same/);
+    assert.match((await change({ password: 'short', again: 'short' })).body.error, /10 to 72/);
+    assert.match((await change({ password, again: password })).body.error, /different/);
+    assert.equal((await person.get('/me')).status, 200, 'a refused change ends no session');
+    const done = await change();
+    assert.equal(done.status, 200);
+    assert.equal((await api(done.body.session.access_token).get('/me')).body.name, person.name);
+    assert.equal((await person.get('/me')).status, 401, 'other sessions end');
+    assert.equal((await guest.post('/auth/sign-in', { email: person.email, password })).status, 422);
+    assert.equal((await guest.post('/auth/sign-in', { email: person.email, ...newPassword })).status, 200);
+  }
+  assert.equal((await guest.put('/me/password', { current: password, ...newPassword })).status, 401);
+});
+
+test('guessing the current password is stopped after five tries', async () => {
+  const person = await addMember('Left Open', { chapter });
+  const guess = current => person.put('/me/password', { current, ...newPassword });
+  for (let count = 0; count < 5; count += 1) assert.match((await guess(`wrong guess ${count}`)).body.error, /not right/);
+  assert.match((await guess(password)).body.error, /15 minutes/);
+});

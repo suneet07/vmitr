@@ -11,8 +11,8 @@ import * as model from './auth.model.js';
 const hash = token => createHash('sha256').update(token).digest('hex');
 
 /* Signs in with Supabase and returns the two tokens the website keeps in cookies.
-   With onlyHere it also signs out every other device, for a new password. */
-export async function signIn({ email, password }, { onlyHere = false } = {}) {
+   With onlyHere it also signs out every other device, for a new password. `wrong` is what a wrong password is answered with. */
+export async function signIn({ email, password }, { onlyHere = false, wrong = 'The email address or password is not right.' } = {}) {
   if (await model.wrongTries(hash(email)) >= 5) {
     throw new Invalid('Too many wrong tries. Please wait 15 minutes, or ask for a new password.');
   }
@@ -21,7 +21,7 @@ export async function signIn({ email, password }, { onlyHere = false } = {}) {
   if (error?.status === 429) throw new Invalid('Too many tries. Please wait a few minutes.');
   if (error?.code === 'invalid_credentials') {
     await model.addWrongTry(hash(email));
-    throw new Invalid('The email address or password is not right.');
+    throw new Invalid(wrong);
   }
   if (error) throw error;
   if (!(await model.isActiveLogin(data.user.id))) {
@@ -85,6 +85,16 @@ export async function choosePassword({ key, consent, password }) {
   if (!member.consent_at && !consent) throw new Invalid('Please read and accept the privacy notice.');
   await setPassword(member, password);
   return signIn({ email: member.email, password }, { onlyHere: true });
+}
+
+/* For someone who is signed in. The current password is asked for, so a phone left open is not enough to take over an account,
+   and wrong ones count towards the same limit as on the login page. */
+export async function changePassword(me, { current, password }) {
+  await signIn({ email: me.email, password: current }, { wrong: 'Your current password is not right.' });
+  if (current === password) throw new Invalid('Please choose a password that is different from the current one.');
+  await setPassword(me, password);
+  const session = await signIn({ email: me.email, password }, { onlyHere: true });
+  return { session, message: 'Your password is changed. Your other devices are signed out.' };
 }
 
 /* The set-up page is only there until the first admin exists */

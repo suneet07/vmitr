@@ -203,6 +203,7 @@ The files named here are in `backend/`.
 - The amount of a business entry is visible only to the member who entered it. Group totals show only once three members have entered business (`src/modules/stats`).
 - Submitting a weekly meeting closes the chapter's entries up to that date. The chapter head can unlock the latest one.
 - After five wrong passwords an email address has to wait 15 minutes (`src/modules/auth`).
+- Everyone can change their password under My profile. It asks for the current one, and signs out their other devices.
 - A price for a chapter comes before the price of its region, and that before the general one (`src/modules/fees`).
 - A chapter can answer each renewal first. An admin decides under Rules whether that answer is needed (`src/modules/renewals`).
 - The health score of a chapter and its advice are in `src/modules/oversight/health.js`.
