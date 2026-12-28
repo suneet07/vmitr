@@ -22,10 +22,6 @@ export const findByLink = async hash => (await sql`
   from password_links l join members m on m.id = l.member_id
   where l.token_hash = ${hash} and l.expires_at > now() and m.status = 'active'`)[0];
 
-/* Supabase keeps its logins and sessions in the schema "auth" */
-export const strayLogin = async address => (await sql`select id from auth.users where lower(email) = ${address}`)[0];
-export const removeSessions = login => sql`delete from auth.sessions where user_id = ${login}`;
-
 export const saveLogin = (memberId, login) => sql`
   update members set auth_id = ${login}, consent_at = coalesce(consent_at, now()) where id = ${memberId}`;
 export const clearLogin = memberId => sql`update members set auth_id = null where id = ${memberId}`;

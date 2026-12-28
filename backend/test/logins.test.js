@@ -54,6 +54,15 @@ test('an invitation works once, needs consent, and signs the member in', async (
   assert.equal((await guest.post('/auth/password', { key, consent: 'yes', ...newPassword })).status, 422, 'the link is used up');
 });
 
+test('a login someone registered with a member\'s address does not outlive the invitation', async () => {
+  const person = await addMember('Early Bird', { chapter });
+  await sql`update members set auth_id = null where id = ${person.id}`;
+  const { body } = await admin.post(`/admin/members/${person.id}/invite`);
+  assert.equal((await guest.post('/auth/password', { key: keyOf(body.share.href), consent: 'yes', ...newPassword })).status, 200);
+  assert.equal((await sql`select from auth.users where id = ${person.auth_id}`).length, 0);
+  assert.equal((await guest.post('/auth/sign-in', { email: person.email, ...newPassword })).status, 200);
+});
+
 test('an expired link does not work, and links are only kept as a hash', async () => {
   const { body } = await admin.post(`/admin/members/${member.id}/invite`);
   const key = keyOf(body.share.href);

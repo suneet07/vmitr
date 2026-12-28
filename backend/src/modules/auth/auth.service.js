@@ -10,8 +10,9 @@ import * as model from './auth.model.js';
 
 const hash = token => createHash('sha256').update(token).digest('hex');
 
-/* Signs in with Supabase and returns the two tokens the website keeps in cookies */
-export async function signIn({ email, password }) {
+/* Signs in with Supabase and returns the two tokens the website keeps in cookies.
+   With onlyHere it also signs out every other device, for a new password. */
+export async function signIn({ email, password }, { onlyHere = false } = {}) {
   const client = authClient();
   const { data, error } = await client.signInWithPassword({ email, password });
   if (error?.status === 429) throw new Invalid('Too many tries. Please wait a few minutes.');
@@ -20,6 +21,10 @@ export async function signIn({ email, password }) {
   if (!(await model.isActiveLogin(data.user.id))) {
     await client.signOut({ scope: 'local' });
     throw new Invalid('Your membership is not active. Please contact Vmitr.');
+  }
+  if (onlyHere) {
+    const ended = await client.signOut({ scope: 'others' });
+    if (ended.error) throw ended.error;
   }
   return { access_token: data.session.access_token, refresh_token: data.session.refresh_token };
 }
@@ -46,22 +51,24 @@ export async function invitation(key) {
   return { name: member.name, email: member.email, needs_consent: !member.consent_at };
 }
 
-/* Creates the login the first time, and changes its password after that */
+/* Creates the login the first time, and changes its password after that. Goes through Supabase's own admin service,
+   because the backend's database user has no access to the tables where Supabase keeps logins. */
 async function setPassword(member, password) {
   const admin = loginAdmin();
-  /* Anyone can register an address with Supabase directly. Such a login opens nothing here, and must not block or outlive the invitation. */
-  if (!member.auth_id) {
-    const stray = await model.strayLogin(member.email);
-    if (stray) await admin.deleteUser(stray.id);
+  const create = () => admin.createUser({ email: member.email, password, email_confirm: true });
+  let { data, error } = member.auth_id ? await admin.updateUserById(member.auth_id, { password }) : await create();
+  if (error?.code === 'email_exists' && !member.auth_id) {
+    /* Anyone can register an address with Supabase directly. Such a login opens nothing here, and must not block or outlive the invitation. */
+    const stray = await admin.generateLink({ type: 'recovery', email: member.email }); /* only looks it up; no email is sent */
+    if (stray.error) throw stray.error;
+    const removed = await admin.deleteUser(stray.data.user.id);
+    if (removed.error) throw removed.error;
+    ({ data, error } = await create());
   }
-  const { data, error } = member.auth_id
-    ? await admin.updateUserById(member.auth_id, { password })
-    : await admin.createUser({ email: member.email, password, email_confirm: true });
   if (error?.code === 'weak_password') throw new Invalid('Please choose a stronger password.');
   if (error) throw error;
   await model.saveLogin(member.id, data.user.id);
   await model.removeLinks(member.id);
-  await model.removeSessions(data.user.id); /* signs out every other device */
 }
 
 export async function choosePassword({ key, consent, password }) {
@@ -69,7 +76,7 @@ export async function choosePassword({ key, consent, password }) {
   if (!member) throw new Invalid('This link has expired or was already used. Please ask for a new one.');
   if (!member.consent_at && !consent) throw new Invalid('Please read and accept the privacy notice.');
   await setPassword(member, password);
-  return signIn({ email: member.email, password });
+  return signIn({ email: member.email, password }, { onlyHere: true });
 }
 
 /* The set-up page is only there until the first admin exists */
@@ -87,7 +94,7 @@ export async function setUp({ code, name, email, password }) {
   });
   await setPassword(member, password);
   await record(member, 'Set up Vmitr and became the first admin');
-  return signIn({ email, password });
+  return signIn({ email, password }, { onlyHere: true });
 }
 
 export async function changeLoginEmail(login, email) {

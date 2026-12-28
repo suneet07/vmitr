@@ -41,18 +41,27 @@ export async function startLoginServer(sql) {
       return user ? [200, view(user)] : [403, { code: 403, error_code: 'bad_jwt', msg: 'invalid JWT' }];
     }
     if (path === '/logout') {
-      await sql`delete from auth.sessions where id = ${sessionIn(request)}`;
+      const session = sessionIn(request);
+      if (request.url.includes('scope=others')) {
+        await sql`delete from auth.sessions where id <> ${session} and user_id = (select user_id from auth.sessions where id = ${session})`;
+      } else await sql`delete from auth.sessions where id = ${session}`;
       return [204];
     }
     /* Only the secret key may manage logins */
-    if (path.startsWith('/admin/users') && request.headers.authorization !== `Bearer ${process.env.SUPABASE_SECRET_KEY}`) {
+    if (path.startsWith('/admin/') && request.headers.authorization !== `Bearer ${process.env.SUPABASE_SECRET_KEY}`) {
       return [401, { code: 401, error_code: 'no_authorization', msg: 'Not allowed' }];
     }
     const id = path.split('/')[3];
     if (path === '/admin/users' && request.method === 'POST') {
+      const [taken] = await sql`select from auth.users where email = ${body.email}`;
+      if (taken) return [422, { code: 422, error_code: 'email_exists', msg: 'Email taken' }];
       const user = { id: randomUUID(), email: body.email, password: body.password };
       await sql`insert into auth.users ${sql(user)}`;
       return [200, view(user)];
+    }
+    if (path === '/admin/generate_link') {
+      const [user] = await sql`select * from auth.users where email = ${body.email}`;
+      return user ? [200, view(user)] : [404, { code: 404, error_code: 'user_not_found', msg: 'User not found' }];
     }
     if (id && request.method === 'GET') {
       const [user] = await sql`select * from auth.users where id = ${id}`;

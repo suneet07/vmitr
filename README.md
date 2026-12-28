@@ -93,9 +93,9 @@ Everything stays on your computer. Do not put real members in it: the passwords 
 
 ### Connect the live site
 
-The website and the backend are two apps, so they are hosted as two projects from this one repository. The test copy at https://vmitr-demo.vercel.app runs this way (Vercel projects `vmitr-test` and `vmitr-test-backend`). The live site does not yet.
+The website and the backend are two apps, so they are hosted as two projects from this one repository. The live site (Vercel projects `vmitr` and `vmitr-backend`, Supabase project `vmitr`) and the test copy at https://vmitr-demo.vercel.app (`vmitr-test` and `vmitr-test-backend`, Supabase project `vmitr-test`) both run this way. They share nothing. To repeat it elsewhere:
 
-1. Create a Supabase project in the Mumbai region.
+1. Create a Supabase project in the Mumbai region, and in it a database user that may only create and use tables in the schema `public`. Use that user in `POSTGRES_URL`, not `postgres`.
 2. Host the backend: any host that runs Node.js 22 works, and so does a second Vercel project with `backend` as its Root Directory. Keep "Include source files outside of the Root Directory" on, because the backend uses `shared/`. Give it the settings in `backend/.env.example`, with long random codes for `SETUP_CODE` and `CRON_SECRET`. `backend/vercel.json` tells Vercel that it is an Express app and runs it in Mumbai, near the database. Set the build command to `node scripts/migrate.mjs`, which creates the tables on the live site; elsewhere run it with `--now`.
 3. In the website's project, add the settings in `.env.example`, with the backend's address as `API_URL`, and deploy again.
 4. Open `/setup`, enter the code and create the first admin. The page then closes for good, and `SETUP_CODE` can be removed.
