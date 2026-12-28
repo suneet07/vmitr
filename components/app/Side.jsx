@@ -10,7 +10,7 @@ import { closedToAdvisers } from '@/shared/roles';
 
 const pages = {
   own: [['', 'Home', House], ['/referrals', 'Referrals', Handshake], ['/business', 'Business', Briefcase], ['/one-to-ones', 'One-to-ones', Coffee], ['/meetings', 'Meetings', CalendarDots], ['/members', 'Members', UsersThree], ['/visitors', 'Visitors', UserPlus]],
-  chapter: [['', 'Overview', House], ['/meetings', 'Meetings', CalendarDots], ['/visitors', 'Visitors', UserPlus], ['/members', 'Members', UsersThree], ['/reports', 'Reports', ChartBar]],
+  chapter: [['', 'Overview', House], ['/meetings', 'Meetings', CalendarDots], ['/visitors', 'Visitors', UserPlus], ['/members', 'Members', UsersThree], ['/reports', 'Reports', ChartBar, 'meetings']],
   region: [['', 'Overview', House], ['/health', 'Health', Heartbeat], ['/teams', 'Teams', IdentificationBadge], ['/applications', 'Applications', UserPlus], ['/payments', 'Payments', Receipt], ['/library', 'Library', BookOpen]],
   admin: [['', 'Overview', House], ['/members', 'Members', UsersThree], ['/chapters', 'Chapters', Buildings], ['/applications', 'Applications', UserPlus], ['/payments', 'Payments', Receipt]],
 };
@@ -35,7 +35,7 @@ export default function Side({ unread, chapter, jobs, cares, isAdmin, name, face
   const area = path.startsWith('/dashboard/chapter/') ? 'chapter' : path.startsWith('/dashboard/admin') || (!chapter && isAdmin) ? 'admin' : path.startsWith('/dashboard/region') || !chapter ? 'region' : 'own';
   const base = { own: '/dashboard', chapter: `/dashboard/chapter/${open}`, region: '/dashboard/region', admin: '/dashboard/admin' }[area];
   const areas = [chapter && ['own', '/dashboard', 'Mine'], (jobs.length > 0 || cares.length > 0 || area === 'chapter') && open && ['chapter', `/dashboard/chapter/${open}`, 'Chapter'], cares.length > 0 && ['region', '/dashboard/region', manages ? 'Region' : 'Advising'], isAdmin && ['admin', '/dashboard/admin', 'Admin']].filter(Boolean);
-  const links = pages[area].filter(([to]) => area !== 'region' || manages || !['/applications', '/payments'].includes(to));
+  const links = pages[area].filter(([to, , , job]) => (area !== 'region' || manages || !['/applications', '/payments'].includes(to)) && (!job || can(job)));
   const more = (morePages[area] ?? []).filter(([, , , job]) => !job || can(job));
 
   const under = to => path === base + to || (to && path.startsWith(`${base}${to}/`));
