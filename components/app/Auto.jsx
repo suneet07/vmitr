@@ -1,10 +1,12 @@
 'use client';
 
-import { startTransition, useActionState } from 'react';
+import { startTransition, useActionState, useContext } from 'react';
 import { useRouter } from 'next/navigation';
+import { ViewOnly } from './ViewOnly';
 
 /* A dropdown that saves as soon as it changes */
 export function AutoSave({ action, name, value, options, label, hidden }) {
+  const locked = useContext(ViewOnly);
   const [state, send, busy] = useActionState(action, {});
   const change = event => {
     const data = new FormData();
@@ -13,7 +15,7 @@ export function AutoSave({ action, name, value, options, label, hidden }) {
   };
   return (
     <span className="auto">
-      <select key={value + (state.error ?? '')} className={`status ${value}`} aria-label={label} defaultValue={value} onChange={change} disabled={busy}>
+      <select key={value + (state.error ?? '')} className={`status ${value}`} aria-label={label} defaultValue={value} onChange={change} disabled={busy || locked}>
         {Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
       </select>
       {state.error && <small className="wrong" role="alert">{state.error}</small>}

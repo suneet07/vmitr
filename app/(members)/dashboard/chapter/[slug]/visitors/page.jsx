@@ -5,19 +5,19 @@ import CopyButton from '@/components/app/CopyButton';
 import Form from '@/components/app/Form';
 import { siteUrl } from '@/lib/app/address';
 import { at, load } from '@/lib/app/api';
-import { holds, requireMember } from '@/lib/app/auth';
+import { accessTo } from '@/lib/app/auth';
 import { day, longDay, time, visitorStatus } from '@/lib/app/format';
 
 export const metadata = { title: 'Chapter visitors' };
 
 export default async function ChapterVisitors({ params, searchParams }) {
   const { slug } = await params;
-  const [me, { chapter, stage: only, counts, rows, meetings, members }] = await Promise.all([
-    requireMember(), load(at`/chapters/${slug}/visitors`, { stage: (await searchParams).stage }),
+  const [access, { chapter, stage: only, counts, rows, meetings, members }] = await Promise.all([
+    accessTo(slug), load(at`/chapters/${slug}/visitors`, { stage: (await searchParams).stage }),
   ]);
   const base = `/dashboard/chapter/${slug}/visitors`;
   const total = key => counts.find(row => row.status === key)?.count ?? 0;
-  const hosts = holds(me, 'visitors');
+  const hosts = access.jobs.includes('visitors') && !access.view_only;
   const reminder = row => (row.status === 'attended' ? `Hello ${row.name}, thank you for visiting the ${chapter.name} chapter of Vmitr. How did you find the meeting?` : row.status === 'missed' ? `Hello ${row.name}, we missed you at the Vmitr meeting. Would you like to come to the next one?` : `Hello ${row.name}, we look forward to seeing you at the Vmitr meeting on ${longDay(row.held_on)}, ${time(row.start_time)}, ${row.venue}. Please bring your visiting cards.`);
   return (
     <>

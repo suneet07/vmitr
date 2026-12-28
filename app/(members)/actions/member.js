@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { at, patch, post, put, putFile, remove } from '@/lib/app/api';
+import { at, patch, post, postFile, put, putFile, remove } from '@/lib/app/api';
 import { action, fields } from '@/lib/app/forms';
 
 /* Adds a new entry, or changes the one whose id is in the form */
@@ -44,7 +44,10 @@ export const saveProfile = action(form => put('/me', fields(form)));
 export const requestChange = action(form => post('/me/change-requests', fields(form)));
 
 /* Called by the picture button itself, with the picture the browser made small */
-const savePhoto = action(form => putFile(at`/me/pictures/${form.get('which')}`, form.get('picture')));
+const savePhoto = action(form => (
+  form.get('which') === 'gallery' ? postFile('/me/gallery', form.get('picture')) : putFile(at`/me/pictures/${form.get('which')}`, form.get('picture'))
+));
+export const removePicture = action(form => remove(at`/me/gallery/${form.get('id')}`));
 export async function savePicture(which, picture) {
   if (!(picture instanceof Blob) || picture.size > 400_000) return { error: 'That picture could not be used. Please try a JPG or PNG.' };
   const form = new FormData();

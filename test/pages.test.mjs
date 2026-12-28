@@ -42,7 +42,7 @@ async function walk(open, start) {
     const path = waiting.shift();
     const reply = await open(path);
     if (reply.status === 307) { /* staff without a chapter are sent from the member pages to the admin ones */
-      assert.equal(reply.headers.get('location'), '/dashboard/admin', path);
+      assert.match(reply.headers.get('location'), /^\/dashboard\/(admin|region)$/, path);
       continue;
     }
     assert.equal(reply.status, 200, `${path} answered ${reply.status}`);
@@ -68,10 +68,10 @@ const written = readdirSync('app/(members)/dashboard', { recursive: true })
   .map(file => `/dashboard/${file}`.replaceAll('\\', '/').replace(/\/page\.jsx$/, ''));
 
 const opened = new Set();
-for (const [who, start] of [['asha', '/dashboard'], ['admin', '/dashboard/admin'], ['dev', '/dashboard']]) {
+for (const [who, start] of [['asha', '/dashboard'], ['admin', '/dashboard/admin'], ['dev', '/dashboard'], ['ravi', '/dashboard/region'], ['tara', '/dashboard/region']]) {
   test(`every page ${who} can reach opens`, async () => {
     const open = await signIn(`${who}@example.com`);
-    for (const kind of await walk(open, start)) opened.add(kind.split(' ')[0].replace(/(chapter|chapters|visit|apply)\/(arambh|shubarambh)/, '$1/[slug]'));
+    for (const kind of await walk(open, start)) opened.add(kind.split(' ')[0].replace(/(chapter|chapters|visit|apply)\/(arambh|shubarambh|test-chapter-east)/, '$1/[slug]'));
   });
 }
 
@@ -81,7 +81,7 @@ test('no page was missed', () => {
 
 test('a member cannot open the leaders’ and admins’ pages', async () => {
   const open = await signIn('dev@example.com');
-  for (const path of ['/dashboard/admin', '/dashboard/admin/members', '/dashboard/admin/payments/download?from=2026-01-01&to=2026-12-31', '/dashboard/chapter/arambh', '/dashboard/chapter/arambh/scores']) {
+  for (const path of ['/dashboard/admin', '/dashboard/region', '/dashboard/chapter/arambh/money', '/dashboard/admin/members', '/dashboard/admin/payments/download?from=2026-01-01&to=2026-12-31', '/dashboard/chapter/arambh', '/dashboard/chapter/arambh/scores']) {
     assert.doesNotMatch(await (await open(path)).text(), /example\.com|Asha/, path);
   }
 });

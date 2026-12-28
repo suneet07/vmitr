@@ -24,6 +24,7 @@ export const plural = (count, one, many = `${one}s`) => `${number(count)} ${coun
 /* Phone numbers are stored as +919811100000 */
 export const phoneText = value => value.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
 export const whatsappTo = (phone, text) => `https://wa.me/${phone ? phone.replace(/\D/g, '') : ''}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+export const smsTo = (phone, text) => `sms:${phone ?? ''}?body=${encodeURIComponent(text)}`;
 
 export const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const referralStatus = { new: 'New', contacted: 'Contacted', no_reply: 'No reply yet', talking: 'In talks', won: 'Won', lost: 'Went elsewhere', not_fit: 'Not a good fit', private: 'Kept private' };

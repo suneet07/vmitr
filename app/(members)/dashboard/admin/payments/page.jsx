@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { cancelPayment, recordPayment } from '../../../actions/pay';
 import { Card, Empty, Field, PageHead, Tabs, Tag } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import { PaidForm } from '@/components/app/PaidForm';
 import { load } from '@/lib/app/api';
-import { day, money, paymentMethods, today } from '@/lib/app/format';
+import { day, money, paymentMethods } from '@/lib/app/format';
 
 export const metadata = { title: 'Payments' };
 
@@ -25,11 +26,7 @@ export default async function Payments({ searchParams }) {
             {row.method === 'test' && <Tag kind="waiting">Test</Tag>}<span>{money(row.total)}</span>
             {paid ? <a className="btn plain small" href={`/invoice/${row.id}`}>Invoice</a> : (
               <details><summary className="text-link">Record it as paid</summary>
-                <Form action={recordPayment} submit="It is paid" quiet><input type="hidden" name="id" value={row.id} />
-                  <Field label="How?"><select name="method" required>{Object.entries(paymentMethods).slice(0, 4).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
-                  <Field label="When?"><input type="date" name="paid_on" required max={today()} defaultValue={today()} /></Field>
-                  <Field label="Reference" wide><input name="reference" maxLength={100} placeholder="UPI or cheque number" /></Field>
-                </Form>
+                <PaidForm action={recordPayment}><input type="hidden" name="id" value={row.id} /></PaidForm>
                 {row.kind !== 'joining' && <Form action={cancelPayment} submit="Cancel this payment" tone="danger small" className="buttons" quiet><input type="hidden" name="id" value={row.id} /></Form>}
               </details>
             )}

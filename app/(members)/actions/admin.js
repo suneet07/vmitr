@@ -9,7 +9,7 @@ import { action, fields } from '@/lib/app/forms';
 export const saveMember = action(async form => {
   const id = form.get('id');
   const jobs = [...form.keys()].filter(name => name.startsWith('job-')).map(name => name.slice('job-'.length));
-  const body = { ...fields(form), jobs };
+  const body = { ...fields(form, 'regions', 'advises'), jobs };
   const saved = await (id ? put(at`/admin/members/${id}`, body) : post('/admin/members', body));
   redirect(`/dashboard/admin/members/${saved.id}?done=${id ? 'saved' : 'member'}`);
 });

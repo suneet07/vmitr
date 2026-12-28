@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-const kinds = { text: 'Words', visitors: 'List of visitors', members: 'Every member in turn', speaker: 'Speaker', numbers: 'Chapter results', news: 'News' };
+const kinds = { text: 'Words', visitors: 'List of visitors', members: 'Every member in turn', speaker: 'Speaker', numbers: 'Chapter results', news: 'News', learning: 'Learning topic' };
 
 /* The parts of a meeting, which can be added, moved and removed */
 export default function Agenda({ items }) {

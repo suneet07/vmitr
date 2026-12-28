@@ -6,7 +6,7 @@ export const holds = (member, job) =>
   member.jobs.includes('head') || (job === 'any' ? member.jobs.length > 0 : member.jobs.includes(job));
 
 /* An adviser sees everything in a chapter except its money and the people who are joining */
-const closedToAdvisers = ['money', 'joining'];
+export const closedToAdvisers = ['money', 'joining'];
 
 /* In what role someone may do a job in a chapter:
    'admin' or 'region' (a regional manager) can do every job, 'chapter' is a leader of the chapter itself,

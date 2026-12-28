@@ -6,6 +6,7 @@ import { action, fields } from '@/lib/app/forms';
 export const saveFee = action(form => post('/admin/fees', fields(form)));
 export const removeFee = action(form => remove(at`/admin/fees/${form.get('id')}`));
 export const saveSeller = action(form => put('/admin/settings/seller', fields(form)));
+export const saveRenewals = action(form => put('/admin/settings/renewals', fields(form)));
 export const savePoints = action(form => put('/admin/settings/points', fields(form)));
 export const saveAgenda = action(form => put('/admin/settings/agenda', fields(form, 'kind', 'title', 'minutes', 'text')));
 

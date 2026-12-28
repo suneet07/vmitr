@@ -6,16 +6,17 @@ import { Card, Empty, Field, PageHead, Reach, Tag } from '@/components/app/Bits'
 import Form from '@/components/app/Form';
 import Roster from '@/components/app/Roster';
 import { at, load } from '@/lib/app/api';
-import { holds, requireMember } from '@/lib/app/auth';
+import { accessTo } from '@/lib/app/auth';
 import { longDay, moment, time, today, visitorStatus } from '@/lib/app/format';
 
 export const metadata = { title: 'Weekly meeting' };
 
 export default async function Meeting({ params }) {
   const { slug, id } = await params;
-  const [me, { meeting, members, guests, entries }] = await Promise.all([requireMember(), load(at`/chapters/${slug}/meetings/${id}`)]);
+  const [access, { meeting, members, guests, entries }] = await Promise.all([accessTo(slug), load(at`/chapters/${slug}/meetings/${id}`)]);
   const locked = meeting.status !== 'planned';
-  const runs = holds(me, 'meetings');
+  const can = job => access.jobs.includes(job) && !access.view_only;
+  const runs = access.jobs.includes('meetings');
   const early = meeting.held_on > today();
   const hidden = <><input type="hidden" name="chapter" value={slug} /><input type="hidden" name="meeting" value={id} /></>;
 
@@ -27,7 +28,7 @@ export default async function Meeting({ params }) {
       <Card title="Visitors">
         {guests.length ? <ul className="list">{guests.map(guest => (
           <li key={guest.id}><div className="who"><h3>{guest.name}</h3><p>{[guest.company, guest.business_type, guest.host && `Invited by ${guest.host}`].filter(Boolean).join(' · ')}</p></div><Reach phone={guest.phone} name={guest.name} />
-            {holds(me, 'visitors') ? <AutoSave action={moveVisitor} name="status" value={guest.status} options={visitorStatus} hidden={{ chapter: slug, id: guest.id }} label={`Stage of ${guest.name}`} /> : <Tag kind={guest.status}>{visitorStatus[guest.status]}</Tag>}
+            {can('visitors') ? <AutoSave action={moveVisitor} name="status" value={guest.status} options={visitorStatus} hidden={{ chapter: slug, id: guest.id }} label={`Stage of ${guest.name}`} /> : <Tag kind={guest.status}>{visitorStatus[guest.status]}</Tag>}
           </li>
         ))}</ul> : <Empty>No visitors are booked for this meeting.</Empty>}
       </Card>
@@ -53,8 +54,8 @@ export default async function Meeting({ params }) {
           </Form>
         </Card>
       )}
-      {runs && meeting.status === 'submitted' && <Card title="Summary for members"><Form action={emailSummary} submit="Email the summary" tone="plain">{hidden}<p className="quiet wide">Attendance, referrals, one-to-ones, visitors and the next date. Each member gets it once.</p></Form></Card>}
-      {locked && holds(me, 'head') && (
+      {can('meetings') && meeting.status === 'submitted' && <Card title="Summary for members"><Form action={emailSummary} submit="Email the summary" tone="plain">{hidden}<p className="quiet wide">Attendance, referrals, one-to-ones, visitors and the next date. Each member gets it once.</p></Form></Card>}
+      {locked && can('head') && (
         <Card title={meeting.status === 'holiday' ? 'Not a holiday after all?' : 'Something wrong?'}><Form action={reopenMeeting} submit="Unlock this meeting" tone="plain">{hidden}<p className="quiet wide">Only the latest submitted meeting can be unlocked. It is noted in the activity log.</p></Form></Card>
       )}
     </>

@@ -55,7 +55,22 @@ Other old addresses, such as `/about.html`, already redirect to the new pages. T
 
 ## Member area
 
-Members pass referrals, record business and one-to-ones, invite visitors, book events, take courses and write to each other. Chapter leaders run the weekly meeting and look after goals, speakers, applications and new members. Vmitr admins manage chapters, members, fees, payments, events, training and emails.
+Members pass referrals, record business and one-to-ones, invite visitors, book events, take courses and write to each other. Chapter leaders run the weekly meeting and look after goals, speakers, applications and new members. Vmitr admins manage regions, chapters, members, fees, payments, events, training and emails.
+
+Who can do what:
+
+| Role | What it opens |
+| --- | --- |
+| Vmitr admin | Everything |
+| Regional manager | All chapters of their region: every job in them, approving applications, giving out jobs, payment totals and health scores |
+| Chapter adviser | The chapters they were given, to look at only, without money and applications |
+| Chapter head | Everything in their own chapter, except approving applications and giving out jobs |
+| Meeting lead, Visitor host, Membership lead, Growth lead, Page editor | Their own part of the chapter |
+| Treasurer | Their own chapter's payments, renewals and money book |
+| Education coordinator | Learning topics, courses and learning hours of their own chapter |
+| Member | Their own entries, profile, membership and the member pages |
+
+An admin gives these roles on the member's form. `shared/roles.js` holds the rules.
 
 ### Try it on your computer
 
@@ -74,12 +89,16 @@ The first start takes several minutes. When the website says "Ready", open http:
 | Sign in as | To see it as |
 | --- | --- |
 | admin@example.com | Vmitr admin |
+| ravi@example.com | Regional manager |
+| tara@example.com | Chapter adviser |
 | asha@example.com | Chapter head |
 | bharat@example.com | Meeting lead |
 | charu@example.com | Visitor host |
 | esha@example.com | Membership lead |
 | farhan@example.com | Growth lead |
 | gita@example.com | Page editor |
+| hari@example.com | Treasurer |
+| jatin@example.com | Education coordinator |
 | dev@example.com | Member |
 | kabir@example.com | Head of the other chapter |
 
@@ -161,13 +180,13 @@ To add a feature, copy the folder of a similar one and add it to `src/routes.js`
 
 ### Tests
 
-The backend's tests cover signing in, roles, payments, meetings, privacy and the admin's work. They use an empty database of their own, and never send an email or take money:
+The backend's tests cover signing in, roles, payments, meetings, privacy, looking after chapters and the admin's work. They use an empty database of their own, and never send an email or take money:
 
 ```
 docker compose run --rm --build tests
 ```
 
-A second check opens every page of the running website as an admin, a chapter head and a member. Start Vmitr with Docker, then in the main folder:
+A second check opens every page of the running website as an admin, a regional manager, an adviser, a chapter head and a member. Start Vmitr with Docker, then in the main folder:
 
 ```
 npm ci
@@ -183,6 +202,11 @@ The files named here are in `backend/`.
 - The backend checks the person's role on every request (`src/middleware/auth.js`). The website only hides what a person cannot use.
 - The amount of a business entry is visible only to the member who entered it. Group totals show only once three members have entered business (`src/modules/stats`).
 - Submitting a weekly meeting closes the chapter's entries up to that date. The chapter head can unlock the latest one.
+- After five wrong passwords an email address has to wait 15 minutes (`src/modules/auth`).
+- A price for a chapter comes before the price of its region, and that before the general one (`src/modules/fees`).
+- A chapter can answer each renewal first. An admin decides under Rules whether that answer is needed (`src/modules/renewals`).
+- The health score of a chapter and its advice are in `src/modules/oversight/health.js`.
+- Library files are kept in the database, up to 2.5 MB each, and always open as downloads.
 - One member per category in a chapter; an admin can allow an exception per member.
 - The participation score, the parts of a meeting and the words of every automatic email are set by an admin, not in the code.
 - GST is added only once both a GSTIN and a rate are entered. An invoice keeps the details it was made with. An accountant should check the first ones.

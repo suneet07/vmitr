@@ -1,4 +1,4 @@
-import { requestChange, saveProfile } from '../../actions/member';
+import { removePicture, requestChange, saveProfile } from '../../actions/member';
 import { Card, Face, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
 import Picture from '@/components/app/Picture';
@@ -11,7 +11,7 @@ export const metadata = { title: 'My profile' };
 const words = { name: 'Name', company: 'Business name', category: 'Category' };
 
 export default async function Profile() {
-  const [me, { categories, waiting }] = await Promise.all([requireMember(), load('/me/options')]);
+  const [me, { categories, waiting, gallery }] = await Promise.all([requireMember(), load('/me/options')]);
   return (
     <>
       <PageHead title="My profile" />
@@ -23,15 +23,22 @@ export default async function Profile() {
               {me.logo_id && <img src={`/api/image/${me.logo_id}`} alt="Your logo" style={{ maxWidth: 140, maxHeight: 104 }} />}
             </Picture>
           </div></Card>
+          <Card title="Pictures of your work">
+            {gallery.length > 0 && <ul className="gallery">{gallery.map(id => <li key={id}><img src={`/api/image/${id}`} alt="From your work" /><Form action={removePicture} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="id" value={id} /></Form></li>)}</ul>}
+            {gallery.length < 6 ? <div className="pictures"><Picture which="gallery" label="Add a picture" /></div> : <p className="quiet">Six pictures is the most. Remove one to add another.</p>}
+          </Card>
           <Card title="What members see">
             <Form action={saveProfile} submit="Save my profile">
               <Field label="This week’s ask" hint="One person or company you would like to meet." wide><input name="weekly_ask" maxLength={300} defaultValue={me.weekly_ask} /></Field>
               <Field label="Your ideal referral" wide><textarea name="ideal_referral" maxLength={600} defaultValue={me.ideal_referral} /></Field>
               <Field label="About your business" wide><textarea name="about" maxLength={1500} defaultValue={me.about} /></Field>
               <Field label="Keywords" hint="Words people might search for, with commas between them." wide><input name="keywords" maxLength={300} defaultValue={me.keywords} /></Field>
+              <Field label="Introduction read out before you speak" hint="The meeting lead reads this when you are the speaker." wide><textarea name="introduction" maxLength={1200} defaultValue={me.introduction} /></Field>
               <Field label="Phone number"><input name="phone" type="tel" inputMode="tel" required defaultValue={phoneText(me.phone)} /></Field>
               <Field label="Area"><input name="city" maxLength={80} placeholder="For example: Pitampura" defaultValue={me.city} /></Field>
               <Field label="Website"><input name="website" inputMode="url" defaultValue={me.website} /></Field>
+              <Field label="Video about your business" hint="A YouTube or other link."><input name="video" inputMode="url" defaultValue={me.video} /></Field>
+              {[['linkedin', 'LinkedIn'], ['instagram', 'Instagram'], ['facebook', 'Facebook']].map(([name, label]) => <Field key={name} label={label}><input name={name} inputMode="url" placeholder="https://" defaultValue={me[name]} /></Field>)}
               <Field label="GSTIN"><input name="gstin" maxLength={15} autoCapitalize="characters" defaultValue={me.gstin} /></Field>
               <Field label="PAN" hint="Only you can see this. It will be used on invoices."><input name="pan" maxLength={10} autoCapitalize="characters" defaultValue={me.pan} /></Field>
             </Form>
