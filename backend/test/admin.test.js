@@ -54,7 +54,8 @@ test('a list is imported only when every row is right', async () => {
 test('a name change waits for an admin', async () => {
   assert.equal((await member.post('/me/change-requests', { field: 'name', value: 'Better Name' })).status, 201);
   assert.equal((await member.get('/me')).body.name, 'Member');
-  const { body: { requests } } = await admin.get('/admin/dashboard');
+  const { body: { requests, waiting } } = await admin.get('/admin/dashboard');
+  assert.deepEqual(waiting, { applications: 0, payments: 0 });
   assert.equal((await admin.post(`/admin/change-requests/${requests[0].id}/answer`, { answer: 'approved' })).status, 200);
   assert.equal((await member.get('/me')).body.name, 'Better Name');
 });

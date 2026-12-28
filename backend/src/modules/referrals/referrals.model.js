@@ -2,7 +2,8 @@ import { sql } from '../../config/database.js';
 
 /* Referrals given to this member. The ones that still need a first call come first. */
 export const received = memberId => sql`
-  select r.*, m.name as other from referrals r join members m on m.id = r.giver_id
+  select r.*, m.name as other, exists (select from business where referral_id = r.id) as recorded
+  from referrals r join members m on m.id = r.giver_id
   where r.receiver_id = ${memberId}
   order by (r.status in ('new', 'no_reply')) desc, r.given_on desc, r.status_at desc limit 200`;
 

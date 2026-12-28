@@ -100,6 +100,8 @@ test('a treasurer records payments of their own chapter, at Vmitr’s price', as
   assert.equal((await treasurer.post(`${at}/money/payments/${other.id}/record`, { method: 'cash', paid_on: await dayFromNow(0) })).status, 422);
   await head.post('/membership/renewal', { years: 1 });
   const own = (await treasurer.get(`${at}/money`)).body.due[0];
+  const { waiting } = (await admin.get('/admin/dashboard')).body;
+  assert.ok(waiting.payments >= 2, 'the admin’s home page counts open payments');
   assert.equal((await treasurer.post(`${at}/money/payments/${own.id}/record`, { method: 'cash', paid_on: await dayFromNow(0) })).status, 200);
   assert.equal((await treasurer.get(`${at}/money/download?from=2020-01-01&to=2100-01-01`)).status, 200);
 });
@@ -159,6 +161,10 @@ test('every report opens and downloads', async () => {
   await addMeeting(north, -1, { status: 'submitted' });
   const { kinds } = (await head.get(`${at}/reports`)).body;
   assert.ok(kinds.length >= 19);
+  for (const page of ['reports', 'money']) {
+    const { range } = (await admin.get(`${at}/${page}?from=2026-12-31&to=2026-01-01`)).body;
+    assert.deepEqual(range, { from: '2026-01-01', to: '2026-12-31' }, `${page}: dates in the wrong order change places`);
+  }
   for (const { key } of kinds) {
     assert.equal((await head.get(`${at}/reports?report=${key}`)).status, 200, key);
     assert.equal((await head.get(`${at}/reports/download?report=${key}&from=2020-01-01&to=2100-01-01`)).status, 200, key);

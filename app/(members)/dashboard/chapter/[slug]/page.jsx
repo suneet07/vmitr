@@ -1,16 +1,20 @@
 import { Card, Empty, PageHead, Reach } from '@/components/app/Bits';
 import Overview, { PeriodPick } from '@/components/app/Overview';
 import { at, load } from '@/lib/app/api';
+import { accessTo } from '@/lib/app/auth';
 import { longDay, plural, time } from '@/lib/app/format';
 
 export const metadata = { title: 'Chapter' };
 
 export default async function Chapter({ params, searchParams }) {
   const { slug } = await params;
-  const { chapter, period, periods, overview, late, next, quiet } = await load(at`/chapters/${slug}/dashboard`, { period: (await searchParams).period });
+  const [access, { chapter, period, periods, overview, late, next, quiet }] = await Promise.all([
+    accessTo(slug), load(at`/chapters/${slug}/dashboard`, { period: (await searchParams).period }),
+  ]);
   const base = `/dashboard/chapter/${slug}`;
+  const runs = access.jobs.includes('meetings') && !access.view_only;
   const step = late
-    ? { big: `Meeting of ${longDay(late.held_on)}`, text: 'It has not been submitted yet.', href: `${base}/meetings/${late.id}`, label: 'Finish the meeting' }
+    ? { big: `Meeting of ${longDay(late.held_on)}`, text: runs ? 'It has not been submitted yet.' : 'It has not been submitted yet. The meeting lead finishes it.', href: `${base}/meetings/${late.id}`, label: runs ? 'Finish the meeting' : 'See the meeting' }
     : next
       ? { big: `Next meeting: ${longDay(next.held_on)}`, text: `${time(next.start_time)}, ${next.venue}. ${plural(next.guests, 'visitor')} expected.`, href: `${base}/meetings/${next.id}`, label: 'Open the meeting' }
       : { big: 'No meeting', text: 'No meeting is planned.', href: `${base}/meetings`, label: 'See meetings' };

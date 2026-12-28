@@ -75,7 +75,7 @@ export default function Import({ chapters }) {
       {state.error && <p className="wrong" role="alert">{state.error}</p>}
       {state.rows && (
         <div className="wide">
-          <p className={wrong ? 'wrong' : 'right'} role="status">{wrong ? `${wrong} of ${state.rows.length} rows need fixing. Fix them in Excel and choose the file again. No one has been added.` : `All ${state.rows.length} rows are ready.`}{state.newCategories.length > 0 && ` New categories will be created: ${state.newCategories.join(', ')}.`}</p>
+          <p className={wrong ? 'wrong' : 'right'} role="status">{wrong ? `${wrong} of ${state.rows.length} rows need fixing. Fix them, then choose the file or paste the cells again. No one has been added.` : `All ${state.rows.length} rows are ready.`}{state.newCategories.length > 0 && ` New categories will be created: ${state.newCategories.join(', ')}.`}</p>
           <Table style={{ marginTop: 14 }}><thead><tr>{Object.values(columns).map(title => <th key={title}>{title}</th>)}<th>Check</th></tr></thead>
             <tbody>{state.rows.map((row, index) => <tr key={index}>{Object.keys(columns).map(key => <td key={key}>{row[key]}</td>)}<td>{row.problems.length ? <span className="wrong">{row.problems.join(', ')}</span> : 'Ready'}</td></tr>)}</tbody></Table>
           {!wrong && <button className="btn" type="button" style={{ marginTop: 16 }} disabled={busy} onClick={() => ask(rows, true)}>Add {state.rows.length} members</button>}

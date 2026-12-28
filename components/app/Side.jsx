@@ -27,12 +27,16 @@ export default function Side({ unread, chapter, jobs, cares, isAdmin, name, face
     nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [path]);
 
-  const open = path.match(/^\/dashboard\/chapter\/([^/]+)/)?.[1] ?? chapter ?? cares[0]?.slug;
+  const open = [path.match(/^\/dashboard\/chapter\/([^/]+)/)?.[1]].find(slug => slug && (isAdmin || (slug === chapter && jobs.length > 0) || cares.some(item => item.slug === slug))) ?? chapter ?? cares[0]?.slug;
   const manages = cares.some(item => item.manages);
   const care = cares.find(item => item.slug === open);
   const can = job => isAdmin || care?.manages || (open === chapter && (jobs.includes('head') || jobs.includes(job))) || (care && !closedToAdvisers.includes(job));
 
-  const area = path.startsWith('/dashboard/chapter/') ? 'chapter' : path.startsWith('/dashboard/admin') || (!chapter && isAdmin) ? 'admin' : path.startsWith('/dashboard/region') || !chapter ? 'region' : 'own';
+  /* Someone who follows a link to an area that is not theirs keeps their own menu */
+  const home = chapter ? 'own' : isAdmin ? 'admin' : 'region';
+  const asked = path.match(/^\/dashboard\/(chapter|region|admin)(?=\/|$)/)?.[1];
+  const theirs = { chapter: Boolean(open) && (isAdmin || jobs.length > 0 || cares.length > 0), region: cares.length > 0, admin: isAdmin };
+  const area = theirs[asked] ? asked : home;
   const base = { own: '/dashboard', chapter: `/dashboard/chapter/${open}`, region: '/dashboard/region', admin: '/dashboard/admin' }[area];
   const areas = [chapter && ['own', '/dashboard', 'Mine'], (jobs.length > 0 || cares.length > 0 || area === 'chapter') && open && ['chapter', `/dashboard/chapter/${open}`, 'Chapter'], cares.length > 0 && ['region', '/dashboard/region', manages ? 'Region' : 'Advising'], isAdmin && ['admin', '/dashboard/admin', 'Admin']].filter(Boolean);
   const links = pages[area].filter(([to, , , job]) => (area !== 'region' || manages || !['/applications', '/payments'].includes(to)) && (!job || can(job)));

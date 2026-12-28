@@ -17,7 +17,7 @@ export default async function EditMember({ params, searchParams }) {
   return (
     <>
       <PageHead title={member.name}><Tag kind={member.status}>{memberStatus[member.status]}</Tag></PageHead>
-      <News done={(await searchParams).done} />
+      {member.status === 'active' && <News done={(await searchParams).done} />}
       <div className="grid">
         <div className="w8">{member.email ? <Card title="Details"><MemberForm key={JSON.stringify([member.name, member.category_id, member.company])} member={member} options={options} /></Card> : <Card><p className="quiet">This person’s details were erased. Their past entries still count in reports.</p></Card>}</div>
         <div className="stack w4" style={{ alignContent: 'start' }}>

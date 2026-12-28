@@ -162,6 +162,7 @@ select { appearance: none; background: var(--field) url("data:image/svg+xml,%3Cs
 .list > li:last-child { padding-bottom: 2px; }
 .list .who { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
 .list .who p { color: var(--soft); }
+.list > li > details[open] { flex: 1 1 100%; }
 .table { position: relative; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 400; color: var(--soft); font-size: .92rem; }
@@ -280,6 +281,8 @@ input[type=checkbox], input[type=radio] { accent-color: var(--main); width: 20px
 .dot { position: absolute; right: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--warm); border: 2px solid #fff; }
 .qr { width: 190px; max-width: 100%; padding: 8px; border-radius: var(--round); background: #fff; }
 .codes .people > div { display: grid; justify-items: start; gap: 12px; }
+/* Several tables under each other, with their columns in line */
+@media (min-width: 701px) { .even table { table-layout: fixed; } }
 .score > div { grid-template-columns: auto 1fr; }
 .score dd { text-align: right; font-size: .9rem; color: var(--soft); }
 .big small { font-size: 1rem; letter-spacing: 0; }
@@ -310,6 +313,10 @@ form.stack > .btn { justify-self: start; }
 
 .locked { min-width: 0; margin: 0; padding: 0; border: 0; }
 .locked .btn { display: none; }
+.locked :is(input:not([type=checkbox], [type=radio]), textarea, select) { padding-left: 0; border-color: transparent; background: none; color: inherit; opacity: 1; }
+.locked textarea { resize: none; }
+.locked ::placeholder { color: transparent; }
+.card:has(> header + .no-form:last-child), details:has(> .no-form) { display: none; }
 .holders { display: grid; gap: 10px; }
 .holders > div { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
 .table + .form { margin-top: 22px; }

@@ -15,7 +15,7 @@ export default async function Fees() {
       <PageHead title="Fees and GST" />
       <div className="grid">
         <Card className="w7" title="Prices">
-          {fees.length ? <ul className="list">{fees.map(row => <li key={row.id}><div className="who"><h3>{kinds[row.kind]}{row.kind !== 'late' && `, ${plural(row.years, 'year')}`}</h3><p>{row.chapter ?? (row.region ? `Chapters in ${row.region}` : 'Every chapter without its own price')}, from {day(row.starts_on)}</p></div><strong>{rupees(row.amount)}</strong><Form action={removeFee} className="buttons" submit="Remove" tone="plain small" quiet><input type="hidden" name="id" value={row.id} /></Form></li>)}</ul> : <Empty>No prices are set. Until then approved applicants join without paying, and members cannot renew online.</Empty>}
+          {fees.length ? <ul className="list">{fees.map(row => <li key={row.id}><div className="who"><h3>{kinds[row.kind]}{row.kind !== 'late' && `, ${plural(row.years, 'year')}`}</h3><p>{row.chapter ?? (row.region ? `Chapters in ${row.region}` : 'Every chapter without its own price')}, from {day(row.starts_on)}</p></div><strong>{rupees(row.amount)}</strong><Form action={removeFee} className="buttons" submit="Remove" confirm="Yes, remove" tone="plain small" quiet><input type="hidden" name="id" value={row.id} /></Form></li>)}</ul> : <Empty>No prices are set. Until then approved applicants join without paying, and members cannot renew online.</Empty>}
         </Card>
         <Card className="w5" title="Set a price">
           <Form action={saveFee} submit="Save the price" clear>

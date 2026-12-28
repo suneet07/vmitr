@@ -3,6 +3,7 @@ import { saveLesson } from '../../../../actions/office';
 import { Card, Empty, Field, PageHead } from '@/components/app/Bits';
 import CourseForm from '@/components/app/CourseForm';
 import Form from '@/components/app/Form';
+import Sure from '@/components/app/Sure';
 import { at, load } from '@/lib/app/api';
 import { jobNames, today } from '@/lib/app/format';
 
@@ -16,7 +17,7 @@ export default async function EditCourse({ params }) {
       <Field label="Title"><input name="title" required maxLength={150} defaultValue={lesson?.title} /></Field>
       <Field label="Video link (optional)"><input name="video" defaultValue={lesson?.video} placeholder="https://" /></Field>
       <Field label="Text" wide><textarea name="body" rows={8} maxLength={20000} defaultValue={lesson?.body} /></Field>
-      <div className="buttons"><button className="btn">{lesson ? 'Save' : 'Add the lesson'}</button>{index > 0 && <button className="btn plain" name="step" value="up" formNoValidate>Move up</button>}{lesson && <button className="btn plain" name="step" value="delete" formNoValidate>Delete</button>}</div>
+      <div className="buttons"><button className="btn">{lesson ? 'Save' : 'Add the lesson'}</button>{index > 0 && <button className="btn plain" name="step" value="up" formNoValidate>Move up</button>}{lesson && <Sure className="btn plain" yes="Yes, delete it" name="step" value="delete" formNoValidate>Delete</Sure>}</div>
     </Form>
   );
   return (

@@ -23,7 +23,7 @@ export default async function Meeting({ params }) {
 
   return (
     <>
-      <PageHead title={longDay(meeting.held_on)}><Tag kind={meeting.status}>{{ planned: 'Open', submitted: 'Submitted and locked', holiday: 'Holiday' }[meeting.status]}</Tag>{meeting.status !== 'holiday' && <Link className="btn plain" href={`/dashboard/chapter/${slug}/meetings/${id}/present`}>Present the meeting</Link>}</PageHead>
+      <PageHead title={longDay(meeting.held_on)}><Tag kind={meeting.status}>{{ planned: early ? 'Planned' : 'Open', submitted: 'Submitted and locked', holiday: 'Holiday' }[meeting.status]}</Tag>{meeting.status !== 'holiday' && <Link className="btn plain" href={`/dashboard/chapter/${slug}/meetings/${id}/present`}>Present the meeting</Link>}</PageHead>
       <p className="quiet" style={{ margin: '-12px 0 20px' }}>{time(meeting.start_time)}, {meeting.venue}{meeting.submitter && `. Submitted by ${meeting.submitter}, ${moment(meeting.submitted_at)}`}</p>
 
       <Card title="Visitors">
@@ -34,7 +34,7 @@ export default async function Meeting({ params }) {
         ))}</ul> : <Empty>No visitors are booked for this meeting.</Empty>}
       </Card>
 
-      <Card title="Entries this week">
+      <Card title={early ? 'Entries so far' : 'Entries this week'}>
         {entries.length ? <Table><thead><tr><th>Member</th><th className="num">Referrals given</th><th className="num">Business entries</th><th className="num">One-to-ones</th></tr></thead><tbody>{entries.map(row => <tr key={row.id}><td>{row.name}</td><td className="num">{row.referrals}</td><td className="num">{row.business}</td><td className="num">{row.meets}</td></tr>)}</tbody></Table> : <Empty>No one has added an entry yet.</Empty>}
         {!locked && <p className="quiet" style={{ marginTop: 12 }}>Submitting the meeting closes these entries. Members can change them until then.</p>}
       </Card>

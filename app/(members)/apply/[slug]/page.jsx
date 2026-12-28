@@ -22,7 +22,7 @@ export default async function Apply({ params, searchParams }) {
         <label className="trap" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
         <Field label="Your name"><input name="name" autoComplete="name" required maxLength={100} /></Field>
         <Field label="Business name"><input name="company" autoComplete="organization" required maxLength={200} /></Field>
-        <Field label="Type of business" hint="A chapter has one member for each type of business."><select name="category" required defaultValue=""><option value="">Choose</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}{item.taken ? ' (taken in this chapter)' : ''}</option>)}</select></Field>
+        <Field label="Type of business" hint="A chapter has one member for each type of business. If yours is taken you can still apply, and Vmitr decides."><select name="category" required defaultValue=""><option value="">Choose</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}{item.taken ? ' (taken in this chapter)' : ''}</option>)}</select></Field>
         <Field label="Email address"><input name="email" type="email" autoComplete="email" required /></Field>
         <Field label="Phone number"><input name="phone" type="tel" inputMode="tel" autoComplete="tel" required /></Field>
         <Field label="GSTIN (optional)"><input name="gstin" maxLength={15} autoCapitalize="characters" /></Field>
