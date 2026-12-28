@@ -61,7 +61,7 @@ export default function Header() {
             {chapters.map(({ label, href, icon: Icon }) => (
               <Go key={label} className="phone-only" href={href} aria-current={current(href)} onClick={close}><Icon className="icon" />{label}</Go>
             ))}
-            <Go className="login" href="/login" aria-current={current('/login')} onClick={close}><SignIn className="icon" />Member Login</Go>
+            <Go className="login" href="/login" aria-current={current('/login')} onClick={close}><SignIn className="icon" />Login</Go>
           </div>
           <Go className="btn white" href={whatsapp()} onClick={close}>Join Vmitr</Go>
         </nav>

@@ -5,7 +5,7 @@ import './members.css';
 const geist = localFont({ src: '../fonts/geist-latin.woff2', weight: '100 900', display: 'swap', variable: '--font-geist' });
 
 export const metadata = {
-  title: { default: 'Vmitr members', template: '%s | Vmitr members' },
+  title: { default: 'Vmitr', template: '%s | Vmitr' },
   icons: { icon: '/img/logo.png', apple: '/app/icon-full-192.png' },
   appleWebApp: { title: 'Vmitr' },
   robots: { index: false },

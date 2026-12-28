@@ -8,8 +8,8 @@ import { connected } from '@/lib/app/api';
 import { memberLogin } from '@/lib/site';
 
 export const metadata = {
-  title: 'Member Login',
-  description: 'Sign in to your Vmitr member dashboard.',
+  title: 'Login',
+  description: 'Log in to your Vmitr dashboard.',
 };
 
 const perks = [
@@ -25,7 +25,7 @@ export default async function Login() {
   if (connected) redirect('/sign-in');
   return (
     <main id="home">
-      <section className="hero sub login-hero" aria-label="Member login">
+      <section className="hero sub login-hero" aria-label="Login">
         <Light low />
         <div className="plan-copy">
           <h1>Your network awaits you</h1>

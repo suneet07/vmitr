@@ -5,7 +5,7 @@ import Go from './Go';
 
 const columns = [
   { title: 'Explore', links: [['Home', '/'], ['About us', '/about'], ['Services', '/#services'], ['Meetups', '/about#meetups'], ['Our team', '/about#team']] },
-  { title: 'Membership', links: [['How to join', '/#join'], ['Our chapters', '/membership'], ['Arambh', '/arambh'], ['Shubarambh', '/shubarambh'], ['Member Login', '/login']] },
+  { title: 'Membership', links: [['How to join', '/#join'], ['Our chapters', '/membership'], ['Arambh', '/arambh'], ['Shubarambh', '/shubarambh'], ['Login', '/login']] },
 ];
 
 export default function Footer() {

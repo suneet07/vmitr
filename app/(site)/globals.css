@@ -475,7 +475,7 @@ table { width: 100%; margin-top: clamp(28px, 3.6vw, 52px); border-collapse: sepa
 .reach p { margin-top: 4px; font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.25; font-weight: 500; letter-spacing: -.03em; }
 .map { width: calc(100% - 2 * var(--inset)); max-width: 1760px; margin: var(--gap) auto 0; border-radius: var(--radius); overflow: hidden; background: var(--pale); }
 
-/* Member login */
+/* Login */
 .login-hero.hero { min-height: min(calc(100svh - 2 * var(--inset)), 860px); }
 .perks { display: grid; grid-template-columns: auto auto; gap: 14px 32px; margin-top: 12px; }
 .perks .icon { color: var(--amber); margin-top: .1em; }

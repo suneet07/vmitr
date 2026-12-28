@@ -24,7 +24,7 @@ export default async function Application({ params, searchParams }) {
       )}
       {row.status === 'approved' && payment?.status === 'due' && <><p className="big" style={{ margin: '10px 0' }}>{money(payment.total)}</p><p className="quiet" style={{ marginBottom: 14 }}>{payment.label}{payment.gst > 0 && `, including ${Number(payment.gst_percent)}% GST`}</p><Pay id={payment.id} code={code} amount={money(payment.total)} online={online} test={test} /></>}
       {row.status === 'approved' && payment?.status === 'paid' && <p>We received your payment. Vmitr is opening your account and will contact you.</p>}
-      {row.status === 'joined' && <p>Welcome to Vmitr. Your sign-in link comes by email or WhatsApp. <Link className="text-link" href="/sign-in">Sign in</Link></p>}
+      {row.status === 'joined' && <p>Welcome to Vmitr. Your sign-in link comes by email or WhatsApp. <Link className="text-link" href="/sign-in">Login</Link></p>}
       <div className="buttons" style={{ marginTop: 22 }}>
         {payment?.status === 'paid' && <a className="btn plain" href={`/invoice/${payment.id}?code=${code}`}>See the invoice</a>}
         <CopyButton text={`${siteUrl}/application/${code}`} label="Copy this page’s link" />

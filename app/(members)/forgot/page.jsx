@@ -11,7 +11,7 @@ export default function Forgot() {
     <Door title="Forgot your password?">
       <p className="quiet">Enter the email address you sign in with.</p>
       <Form action={askForReset} submit="Get a new link"><Field label="Email address"><input name="email" type="email" autoComplete="username" required /></Field></Form>
-      <p style={{ marginTop: 18 }}><Link className="text-link" href="/sign-in">Back to sign in</Link></p>
+      <p style={{ marginTop: 18 }}><Link className="text-link" href="/sign-in">Back to login</Link></p>
     </Door>
   );
 }
