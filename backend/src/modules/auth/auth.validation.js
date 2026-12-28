@@ -16,6 +16,8 @@ export const choosePassword = body => ({
   key: String(body.key ?? ''), consent: yes(body, 'consent'), password: newPassword(body),
 });
 
+export const changePassword = body => ({ current: String(body.current ?? ''), password: newPassword(body) });
+
 export const setUp = body => ({
   code: String(body.code ?? ''), name: text(body, 'name', 'your name'), email: email(body, 'email'), password: newPassword(body),
 });

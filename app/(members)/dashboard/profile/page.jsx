@@ -1,6 +1,8 @@
+import { changePassword } from '../../actions/account';
 import { removePicture, requestChange, saveProfile } from '../../actions/member';
 import { Card, Face, Field, PageHead } from '@/components/app/Bits';
 import Form from '@/components/app/Form';
+import NewPassword from '@/components/app/NewPassword';
 import Picture from '@/components/app/Picture';
 import { load } from '@/lib/app/api';
 import { requireMember } from '@/lib/app/auth';
@@ -59,6 +61,16 @@ export default async function Profile() {
                 </Form>
               </details>
             ))}
+          </Card>
+          <Card title="Password">
+            <details><summary className="text-link">Change my password</summary>
+              <Form action={changePassword} submit="Change my password" clear>
+                <input type="hidden" name="username" autoComplete="username" value={me.email} readOnly />
+                <Field label="Current password" wide><input name="current" type="password" autoComplete="current-password" required /></Field>
+                <NewPassword wide />
+                <p className="quiet wide">Your other devices will be signed out. If you forgot your current password, ask Vmitr for a new link.</p>
+              </Form>
+            </details>
           </Card>
         </div>
       </div>

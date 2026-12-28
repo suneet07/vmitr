@@ -16,6 +16,10 @@ export async function choosePassword(req, res) {
   res.json(await service.choosePassword(req.data));
 }
 
+export async function changePassword(req, res) {
+  res.json(await service.changePassword(req.member, req.data));
+}
+
 export async function setupIsOpen(req, res) {
   await service.setupIsOpen();
   res.json({ open: true });
