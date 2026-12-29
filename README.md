@@ -84,23 +84,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), noth
 docker compose up --build
 ```
 
-The first start takes several minutes. When the website says "Ready", open http://localhost:3000/sign-in. The password for everyone is `vmitr-test-2026`:
-
-| Sign in as | To see it as |
-| --- | --- |
-| admin@example.com | Vmitr admin |
-| ravi@example.com | Regional manager |
-| tara@example.com | Chapter adviser |
-| asha@example.com | Chapter head |
-| bharat@example.com | Meeting lead |
-| charu@example.com | Visitor host |
-| esha@example.com | Membership lead |
-| farhan@example.com | Growth lead |
-| gita@example.com | Page editor |
-| hari@example.com | Treasurer |
-| jatin@example.com | Education coordinator |
-| dev@example.com | Member |
-| kabir@example.com | Head of the other chapter |
+The first start takes several minutes. When the website says "Ready", open http://localhost:3000/sign-in. The made-up test logins are created by `backend/scripts/seed.mjs`.
 
 Without signing in, try `/chapters/arambh`, `/visit/arambh` and `/apply/arambh`.
 
