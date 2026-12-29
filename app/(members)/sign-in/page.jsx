@@ -8,7 +8,6 @@ import Form from '@/components/app/Form';
 import { Install } from '@/components/Pwa';
 import { connected } from '@/lib/app/api';
 import { currentMember } from '@/lib/app/auth';
-import { memberLogin } from '@/lib/site';
 
 export const metadata = { title: 'Login' };
 
@@ -24,7 +23,7 @@ export default async function SignIn() {
         <Field label="Password"><input name="password" type="password" autoComplete="current-password" required /></Field>
       </Form>
       <p style={{ marginTop: 18 }}><Link className="text-link" href="/forgot">Forgot your password?</Link></p>
-      <p className="quiet" style={{ marginTop: 18 }}>Vmitr is by invitation. Your account opens with the link Vmitr sends you. For the old dashboard on vmitr.com, use the <a className="text-link" href={memberLogin}>old login</a>.</p>
+      <p className="quiet" style={{ marginTop: 18 }}>Vmitr is by invitation. Your account opens with the link Vmitr sends you.</p>
       <Install className="btn plain wide-install" />
     </Door>
   );

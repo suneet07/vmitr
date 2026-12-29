@@ -30,7 +30,7 @@ The website runs without any settings. The member area needs the backend and a d
 
 ### Before moving it to vmitr.com
 
-The earlier member dashboard still runs on the current vmitr.com. This site links to it at `https://vmitr.com/login.html`, also from the new sign-in page. If this site takes over vmitr.com, those links would lead back to this site. First move the earlier system to its own address, such as `members.vmitr.com`, or stop using it, then change:
+The earlier member dashboard still runs on the current vmitr.com. This site links to it at `https://vmitr.com/login.html` only while no backend is connected, and `/dashboard.html` leads there too. If this site takes over vmitr.com, those links would lead back to this site. First move the earlier system to its own address, such as `members.vmitr.com`, or stop using it, then change:
 
 - `memberLogin` in `lib/site.js`
 - `/dashboard.html` in `next.config.mjs`
